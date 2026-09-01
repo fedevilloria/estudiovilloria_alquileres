@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN_PRINCIPAL
+  ADMIN
+  GESTOR
+  CONSULTA
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  BLOCKED
+  DISABLED
+}
+
+enum UnitStatus {
+  RENTED
+  VACANT
+}
+
+enum AdjustmentFrequency {
+  EVERY_3_MONTHS
+  EVERY_4_MONTHS
+}
+
+enum AdjustmentIndexType {
+  ICL
+  IPC
+  MANUAL
+}
+
+enum PaymentStatus {
+  PAGADO_A_TIEMPO
+  PAGADO_CON_MORA
+  PENDIENTE
+}
+
+model User {
+  id                        String         @id @default(uuid())
+  email                     String         @unique
+  passwordHash              String
+  name                      String
+  role                      Role           @default(CONSULTA)
+  status                    UserStatus     @default(ACTIVE)
+  emailVerificationToken    String?
+  emailVerificationExpiresAt DateTime?
+  passwordResetToken        String?
+  passwordResetExpiresAt    DateTime?
+  failedLoginAttempts       Int            @default(0)
+  lockoutUntil              DateTime?
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+
+  refreshTokens             RefreshToken[]
+  auditLogs                 AuditLog[]
+  registeredPayments        PaymentVoucher[]
+  registeredRepairs         Repair[]
+  generatedReceipts         PaymentReceipt[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
+
+model AgencySettings {
+  id                          String   @id @default("default")
+  agencyName                  String   @default("Inmobiliaria Central")
+  cuit                        String   @default("30-71234567-8")
+  address                     String   @default("Av. Siempre Viva 742")
+  phone                       String   @default("+54 9 11 4321-8765")
+  email                       String   @default("contacto@inmobiliariacentral.com")
+  logoUrl                     String?
+  defaultDailyInterestRate    Float    @default(0.02) // 2% diario = 0.02
+  alertExpiringDaysThreshold  Int      @default(30)   // días para avisar fin de contrato
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+
+  @@map("agency_settings")
+}
+
+model HistoricalIndex {
+  id            String              @id @default(uuid())
+  indexType     AdjustmentIndexType @default(ICL)
+  yearMonth     String              // Formato YYYY-MM ej. "2026-08"
+  value         Float               // Valor del índice o variación porcentual
+  publishedDate DateTime?
+  notes         String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([indexType, yearMonth])
+  @@map("historical_indices")
+}
+
+model Complex {
+  id                  String   @id @default(uuid())
+  alias               String   // Ej. "Edificio Belgrano" o "Casa Los Álamos"
+  address             String   // Ej. "Av. Colón 1234"
+  city                String?  @default("Buenos Aires")
+  totalUnitsDeclared  Int?     @default(1)
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  units               Unit[]
+
+  @@map("complexes")
+}
+
+model Unit {
+  id                  String         @id @default(uuid())
+  complexId           String
+  complex             Complex        @relation(fields: [complexId], references: [id], onDelete: Cascade)
+  identifier          String         // Ej. "Depto 1A", "PB", "Casa Principal"
+  bedrooms            Int?           @default(1)
+  bathrooms           Int?           @default(1)
+  coveredAreaSqm      Float?
+  features            String?        // JSON o texto con comodidades
+  status              UnitStatus     @default(VACANT)
+  currentTenantName   String?
+  currentTenantPhone  String?
+  currentTenantEmail  String?
+  rentalStartDate     DateTime?
+  notes               String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  tenantHistory       TenantHistory[]
+  contracts           Contract[]
+  payments            PaymentVoucher[]
+  repairs             Repair[]
+  receipts            PaymentReceipt[]
+
+  @@unique([complexId, identifier])
+  @@map("units")
+}
+
+model TenantHistory {
+  id                String    @id @default(uuid())
+  unitId            String
+  unit              Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenantName        String
+  tenantPhone       String?
+  tenantEmail       String?
+  startDate         DateTime
+  endDate           DateTime?
+  reasonForLeaving  String?
+  createdAt         DateTime  @default(now())
+
+  @@map("tenant_histories")
+}
+
+model Contract {
+  id                        String              @id @default(uuid())
+  unitId                    String
+  unit                      Unit                @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  pdfUrl                    String?
+  pdfOriginalName           String?
+  initialRentAmount         Float
+  currentRentAmount         Float
+  startDate                 DateTime
+  endDate                   DateTime
+  adjustmentFrequency       AdjustmentFrequency @default(EVERY_3_MONTHS)
+  adjustmentIndexType       AdjustmentIndexType @default(ICL)
+  lastAdjustmentDate        DateTime?
+  lastAdjustmentPercentage  Float?              @default(0)
+  isActive                  Boolean             @default(true)
+  notes                     String?
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
+
+  @@map("contracts")
+}
+
+model PaymentVoucher {
+  id                      String        @id @default(uuid())
+  unitId                  String
+  unit                    Unit          @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  yearMonth               String        // Formato YYYY-MM ej. "2026-08"
+  rentAmount              Float
+  status                  PaymentStatus @default(PENDIENTE)
+  paymentDate             DateTime?
+  voucherFileUrl          String?
+  voucherOriginalName     String?
+  dailyInterestRateApplied Float?        @default(0.02)
+  daysLateApplied         Int?          @default(0)
+  interestAmountCalculated Float?        @default(0)
+  totalPaidAmount         Float?
+  registeredByUserId      String?
+  registeredByUser        User?         @relation(fields: [registeredByUserId], references: [id], onDelete: SetNull)
+  notes                   String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  @@unique([unitId, yearMonth])
+  @@map("payment_vouchers")
+}
+
+model Repair {
+  id                  String   @id @default(uuid())
+  unitId              String
+  unit                Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  date                DateTime
+  description         String
+  cost                Float
+  notes               String?
+  receiptFileUrl      String?
+  registeredByUserId  String?
+  registeredByUser    User?    @relation(fields: [registeredByUserId], references: [id], onDelete: SetNull)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("repairs")
+}
+
+model PaymentReceipt {
+  id                    String   @id @default(uuid())
+  receiptNumber         String   @unique // Ej. "REC-2026-0001"
+  unitId                String
+  unit                  Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  periodMonthYear       String   // Ej. "Agosto 2026" o "2026-08"
+  issueDate             DateTime @default(now())
+  tenantName            String
+  propertyAddress       String   // Ej. "Av. Colón 1234 — Depto 2B"
+  unitIdentifier        String   // Ej. "Depto 2B"
+  baseRentAmount        Float
+  previousRentAmount    Float?
+  adjustmentPercentage  Float?   @default(0)
+  adjustmentAmount      Float?   @default(0)
+  daysLate              Int      @default(0)
+  dailyInterestRate     Float    @default(0.02)
+  interestAmount        Float    @default(0)
+  totalAmount           Float
+  notes                 String?
+  generatedByUserId     String?
+  generatedByUser       User?    @relation(fields: [generatedByUserId], references: [id], onDelete: SetNull)
+  customManualFields    String?  // JSON opcional con campos manuales
+  createdAt             DateTime @default(now())
+
+  @@map("payment_receipts")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String   // Ej. "CREATE_UNIT", "DELETE_COMPLEX", "GENERATE_RECEIPT", "LOGIN"
+  entityType  String?  // Ej. "Unit", "Complex", "PaymentReceipt"
+  entityId    String?
+  details     String?  // JSON string con detalles o diffs
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@map("audit_logs")
+}

@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fuentes y estilos base */
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =======================================================
+   ESTILOS DE IMPRESIÓN OFICIALES (@media print)
+   Garantiza que ÚNICAMENTE se imprima el recibo oficial
+   en 1 sola hoja A4 sin páginas previas, sin cortes y sin elementos de fondo.
+   ======================================================= */
+@media print {
+  /* 1. Ocultar absolutamente todo en el DOM por defecto */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* 2. Forzar fondo blanco, texto negro y sin márgenes externos */
+  html, body {
+    height: 100% !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* 3. Desactivar posicionamiento fijo y scrolls del modal */
+  app-root, main, .fixed, .relative, .overflow-y-auto, .overflow-hidden {
+    overflow: visible !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  /* 4. Ocultar componentes de interfaz no imprimibles */
+  .no-print,
+  .no-print *,
+  app-navbar,
+  app-sidebar,
+  app-toast-container,
+  button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* 5. Exclusivamente hacer visible el recibo oficial y todos sus componentes internos */
+  .printable-receipt-area,
+  .printable-receipt-area * {
+    visibility: visible !important;
+  }
+
+  /* 6. Posicionar el recibo en el inicio de la hoja física de impresión */
+  .printable-receipt-area {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 14px 18px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    page-break-before: avoid !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Compactar espaciados verticales al imprimir para que quepa holgadamente en 1 sola hoja */
+  .printable-receipt-area .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+  .printable-receipt-area .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  .printable-receipt-area .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px !important;
+  }
+
+  /* Asegurar que las tablas, imágenes y textos no se corten */
+  table, tr, td, th, img {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm 8mm 12mm;
+  }
+}
+
