@@ -16,12 +16,14 @@ import { AuthService } from '../../core/services/auth.service';
       ></div>
     }
 
-    <!-- Sidebar Container -->
+    <!-- Sidebar Container (Responsive for Mobile Drawer & Desktop Collapsible Sidebar) -->
     <aside
-      class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 h-screen lg:h-[calc(100vh-4rem)] w-72 max-w-[85vw] lg:w-64 bg-white text-slate-900 border-r border-slate-200 transition-transform duration-300 ease-in-out no-print shrink-0 flex flex-col justify-between shadow-2xl lg:shadow-none overflow-y-auto"
-      [ngClass]="isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 h-screen lg:h-[calc(100vh-4rem)] bg-white text-slate-900 border-r border-slate-200 transition-all duration-300 ease-in-out no-print shrink-0 flex flex-col justify-between shadow-2xl lg:shadow-none overflow-y-auto overflow-x-hidden"
+      [ngClass]="isOpen 
+        ? 'w-72 max-w-[85vw] lg:w-64 translate-x-0 opacity-100' 
+        : 'w-0 max-w-0 lg:w-0 -translate-x-full lg:w-0 lg:opacity-0 lg:pointer-events-none lg:border-r-0 lg:overflow-hidden opacity-0 pointer-events-none border-r-0'"
     >
-      <div class="flex flex-col h-full justify-between">
+      <div class="w-72 max-w-[85vw] lg:w-64 flex flex-col h-full justify-between shrink-0">
         <!-- Top header on mobile with Logo & Close Button -->
         <div class="lg:hidden p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div class="flex items-center gap-2.5">
