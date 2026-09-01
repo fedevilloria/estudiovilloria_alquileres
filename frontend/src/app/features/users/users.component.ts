@@ -140,7 +140,7 @@ import { Role, User, UserStatus } from '../../core/models/models';
             [(ngModel)]="inviteData.email"
             name="email"
             required
-            placeholder="usuario@inmobiliaria.com"
+            placeholder="ejemplo@correo.com"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
           />
         </div>

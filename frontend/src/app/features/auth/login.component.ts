@@ -31,7 +31,7 @@ import { ToastService } from '../../core/services/toast.service';
                   [(ngModel)]="email"
                   required
                   class="block w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition sm:text-sm"
-                  placeholder="admin@inmobiliaria.com"
+                  placeholder="ejemplo@correo.com"
                 />
               </div>
             </div>
