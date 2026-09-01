@@ -10,9 +10,12 @@ import { ToastService } from '../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
-    <div class="min-h-screen bg-slate-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-100 flex flex-col justify-start pt-12 sm:pt-20 md:pt-28 pb-12 sm:px-6 lg:px-8">
       <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <h2 class="text-3xl font-extrabold text-slate-900">Restablecer Contraseña</h2>
+        <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 items-center justify-center text-white text-2xl shadow-xl shadow-blue-500/20 mb-3">
+          ⚖️
+        </div>
+        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Restablecer Contraseña</h2>
         <p class="mt-2 text-sm text-slate-600">Ingresa tu nueva clave de acceso</p>
       </div>
 
