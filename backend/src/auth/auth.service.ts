@@ -4,6 +4,7 @@ import {
   BadRequestException,
   NotFoundException,
   Logger,
+  OnModuleInit,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -19,7 +20,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { Role, UserStatus } from '@prisma/client';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
@@ -29,6 +30,50 @@ export class AuthService {
     private mailService: MailService,
     private auditService: AuditService,
   ) {}
+
+  async onModuleInit() {
+    try {
+      const adminEmail = this.configService.get<string>('ADMIN_EMAIL', 'fedevilloriaok@gmail.com').toLowerCase().trim();
+      const adminName = this.configService.get<string>('ADMIN_NAME', 'Federico Villoria');
+
+      const existingUser = await this.prisma.user.findUnique({
+        where: { email: adminEmail },
+      });
+
+      if (!existingUser) {
+        const legacyAdmin = await this.prisma.user.findFirst({
+          where: { role: Role.ADMIN_PRINCIPAL },
+        });
+
+        if (legacyAdmin) {
+          this.logger.log(`🔄 Actualizando correo del Administrador Principal "${legacyAdmin.name}" (${legacyAdmin.email}) a "${adminEmail}"`);
+          await this.prisma.user.update({
+            where: { id: legacyAdmin.id },
+            data: {
+              email: adminEmail,
+              name: adminName || legacyAdmin.name,
+            },
+          });
+        } else {
+          const passwordHash = await bcrypt.hash('Admin123!', 10);
+          await this.prisma.user.create({
+            data: {
+              email: adminEmail,
+              name: adminName,
+              passwordHash,
+              role: Role.ADMIN_PRINCIPAL,
+              status: UserStatus.ACTIVE,
+            },
+          });
+          this.logger.log(`👤 Usuario Administrador Principal inicial creado: ${adminEmail}`);
+        }
+      } else {
+        this.logger.log(`✅ Administrador Principal confirmado en la base de datos: ${adminEmail}`);
+      }
+    } catch (err) {
+      this.logger.error(`⚠️ Error al sincronizar usuario administrador inicial: ${err.message}`);
+    }
+  }
 
   async login(loginDto: LoginDto, ipAddress?: string) {
     const { email, password } = loginDto;
