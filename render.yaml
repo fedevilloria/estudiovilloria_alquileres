@@ -29,7 +29,19 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: ADMIN_NAME
-        sync: false  
+        sync: false
+      - key: FRONTEND_URL
+        value: https://inmuebles-frontend-4wa8.onrender.com
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "465"
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
 
   # -----------------------------------------------
   # 2. FRONTEND SERVICE (Angular Static Site)
