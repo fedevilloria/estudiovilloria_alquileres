@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Shield with rounded corners -->
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Top Finial -->
+  <circle cx="32" cy="13" r="2.5" fill="#ffffff" />
+
+  <!-- Central Mast/Pillar -->
+  <rect x="30.5" y="15" width="3" height="34" rx="1.5" fill="#ffffff" />
+  
+  <!-- Base Stand -->
+  <path d="M20 49 L44 49 L41 53 L23 53 Z" fill="#ffffff" />
+  <rect x="18" y="52.5" width="28" height="2.5" rx="1.25" fill="#ffffff" />
+
+  <!-- Main Balance Crossbeam -->
+  <path d="M12 20.5 C22 21.5, 42 21.5, 52 20.5" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" />
+  <circle cx="32" cy="21" r="2.5" fill="#ffffff" />
+
+  <!-- Left Scale Pan & Cords -->
+  <circle cx="14" cy="21" r="1.75" fill="#ffffff" />
+  <line x1="14" y1="22" x2="8" y2="33" stroke="#fef08a" stroke-width="1.25" />
+  <line x1="14" y1="22" x2="20" y2="33" stroke="#fef08a" stroke-width="1.25" />
+  <path d="M6 33 Q14 41 22 33 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="0.75" />
+
+  <!-- Right Scale Pan & Cords -->
+  <circle cx="50" cy="21" r="1.75" fill="#ffffff" />
+  <line x1="50" y1="22" x2="44" y2="33" stroke="#fef08a" stroke-width="1.25" />
+  <line x1="50" y1="22" x2="56" y2="33" stroke="#fef08a" stroke-width="1.25" />
+  <path d="M42 33 Q50 41 58 33 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="0.75" />
+</svg>

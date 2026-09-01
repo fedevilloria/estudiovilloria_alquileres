@@ -31,14 +31,12 @@ import { AuthService } from '../../core/services/auth.service';
 
             <!-- Brand Logo -->
             <a routerLink="/complexes" class="flex items-center gap-2.5 group">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform text-lg">
+                ⚖️
               </div>
               <div>
-                <span class="text-base font-extrabold text-slate-900 tracking-tight block">Inmuebles Alquiler</span>
-                <span class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase block">Gestión Inmobiliaria</span>
+                <span class="text-base font-extrabold text-slate-900 tracking-tight block leading-tight">Estudio Villoria</span>
+                <span class="text-[10px] text-blue-600 font-bold tracking-wider uppercase block">Alquileres</span>
               </div>
             </a>
           </div>
