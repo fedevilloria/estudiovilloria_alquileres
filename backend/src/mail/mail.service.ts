@@ -12,10 +12,12 @@ export class MailService {
   }
 
   private initTransporter() {
-    const host = this.configService.get<string>('MAIL_HOST', '');
+    const host = this.configService.get<string>('MAIL_HOST', 'smtp.gmail.com');
     const port = Number(this.configService.get<number>('MAIL_PORT', 465));
-    const user = this.configService.get<string>('MAIL_USER', '');
-    const pass = this.configService.get<string>('MAIL_PASS', '');
+    const rawUser = this.configService.get<string>('MAIL_USER', 'notificaciones.estudiovilloria@gmail.com');
+    const rawPass = this.configService.get<string>('MAIL_PASS', 'valedsstlajpfrov');
+    const user = (rawUser || '').trim();
+    const pass = (rawPass || '').replace(/\s+/g, '').trim();
 
     if (user && pass) {
       if (host.includes('gmail') || host === 'smtp.gmail.com') {

@@ -37,11 +37,11 @@ services:
       - key: MAIL_PORT
         value: "465"
       - key: MAIL_USER
-        sync: false
+        value: notificaciones.estudiovilloria@gmail.com
       - key: MAIL_PASS
-        sync: false
+        value: valedsstlajpfrov
       - key: MAIL_FROM
-        sync: false
+        value: '"Estudio Villoria" <notificaciones.estudiovilloria@gmail.com>'
 
   # -----------------------------------------------
   # 2. FRONTEND SERVICE (Angular Static Site)
