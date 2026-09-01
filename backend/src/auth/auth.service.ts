@@ -216,15 +216,20 @@ export class AuthService {
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
+    const normalizedEmail = dto.email.toLowerCase().trim();
+    this.logger.log(`📩 Solicitud de recuperación de contraseña recibida para: ${normalizedEmail}`);
+
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase().trim() },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
-      // Para no revelar qué correos existen, devolvemos éxito genérico
+      this.logger.warn(`⚠️ No se encontró ningún usuario con el correo: ${normalizedEmail} en la base de datos.`);
+      // Para no revelar qué correos existen públicamente, devolvemos éxito genérico
       return { message: 'Si el correo existe, se ha enviado un enlace de recuperación.' };
     }
 
+    this.logger.log(`👤 Usuario encontrado: "${user.name}" (${user.role}). Generando token de recuperación...`);
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hora
 
