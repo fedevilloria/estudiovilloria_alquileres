@@ -56,7 +56,7 @@ import { AuthService } from '../../core/services/auth.service';
                 </div>
 
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-xs shadow-xs">
-                  {{ user.name.charAt(0).toUpperCase() }}
+                  {{ (user.name || 'U').charAt(0).toUpperCase() }}
                 </div>
 
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

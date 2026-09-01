@@ -53,7 +53,7 @@ import { Role, User, UserStatus } from '../../core/models/models';
                 <tr class="hover:bg-slate-50/60 transition">
                   <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
                     <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-black flex items-center justify-center text-xs">
-                      {{ user.name.charAt(0).toUpperCase() }}
+                      {{ (user.name || 'U').charAt(0).toUpperCase() }}
                     </div>
                     <span>{{ user.name }}</span>
                     @if (user.id === authService.currentUser()?.id) {

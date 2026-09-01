@@ -183,8 +183,8 @@ export class AlertsService {
       </div>
     `;
 
-    // Enviar correo de resumen
-    await this.mailService.sendVerificationEmail(adminPrincipal.email, adminPrincipal.name, 'digest-notification');
+    // Enviar correo de resumen real con el template de alertas
+    await this.mailService.sendDigestEmail(adminPrincipal.email, adminPrincipal.name, alerts);
 
     return { message: `Resumen enviado a ${adminPrincipal.email}` };
   }

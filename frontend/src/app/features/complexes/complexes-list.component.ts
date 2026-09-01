@@ -303,9 +303,9 @@ export class ComplexesListComponent implements OnInit {
     const q = this.searchQuery.toLowerCase();
     return this.complexes().filter(
       (c) =>
-        c.alias.toLowerCase().includes(q) ||
-        c.address.toLowerCase().includes(q) ||
-        (c.city && c.city.toLowerCase().includes(q)),
+        (c.alias || '').toLowerCase().includes(q) ||
+        (c.address || '').toLowerCase().includes(q) ||
+        ((c.city || '') && (c.city || '').toLowerCase().includes(q)),
     );
   }
 
