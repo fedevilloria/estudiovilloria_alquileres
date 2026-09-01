@@ -31,7 +31,7 @@ services:
       - key: ADMIN_NAME
         sync: false
       - key: FRONTEND_URL
-        value: https://inmuebles-frontend-4wa8.onrender.com
+        value: https://estudio-villoria.onrender.com
       - key: MAIL_HOST
         value: smtp.gmail.com
       - key: MAIL_PORT
@@ -47,7 +47,7 @@ services:
   # 2. FRONTEND SERVICE (Angular Static Site)
   # -----------------------------------------------
   - type: web
-    name: gestion-inmuebles-frontend
+    name: estudio-villoria
     runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
