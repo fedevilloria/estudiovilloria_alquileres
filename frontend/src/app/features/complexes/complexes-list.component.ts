@@ -218,7 +218,7 @@ import { Complex } from '../../core/models/models';
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cant. Unidades Declaradas</label>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cant. Unidades</label>
             <input
               type="number"
               [(ngModel)]="formData.totalUnitsDeclared"
