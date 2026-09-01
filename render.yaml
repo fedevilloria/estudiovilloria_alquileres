@@ -48,5 +48,4 @@ databases:
   # -----------------------------------------------
   - name: gestion-inmuebles-db
     databaseName: gestion_inmuebles_db
-    user: postgres
     plan: free
