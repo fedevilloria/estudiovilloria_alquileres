@@ -56,6 +56,11 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['ADMIN', 'ADMIN_PRINCIPAL'])],
     loadComponent: () => import('./features/settings/settings.component').then((m) => m.SettingsComponent),
   },
+  {
+    path: 'help',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/help/help.component').then((m) => m.HelpComponent),
+  },
 
   // Fallback and root redirects to HOME (/complexes)
   {

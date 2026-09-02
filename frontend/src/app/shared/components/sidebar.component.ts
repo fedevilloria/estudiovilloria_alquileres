@@ -121,12 +121,57 @@ import { AuthService } from '../../core/services/auth.service';
             <span class="truncate">Configuración</span>
           </a>
         }
+
+        <div class="pt-3 pb-1">
+          <p class="px-3.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Soporte y Guías</p>
+        </div>
+
+        <!-- Ayuda y Tutoriales -->
+        <a
+          routerLink="/help"
+          routerLinkActive="bg-blue-50 text-blue-700 font-bold border border-blue-200 shadow-xs"
+          (click)="onNavLinkClick()"
+          class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition"
+        >
+          <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="truncate">Ayuda y Tutoriales</span>
+          <span class="ml-auto px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-700">Guías</span>
+        </a>
       </nav>
 
-      <!-- 3. Footer (Always at bottom) -->
-      <div class="p-4 border-t border-slate-200 text-xs text-slate-500 bg-slate-50/50 shrink-0">
-        <p class="font-bold text-slate-800">Estudio Villoria</p>
-        <p class="mt-0.5 text-[11px] text-slate-500">Gestión de Alquileres v1.0</p>
+      <!-- 3. Help Widget / Quick Assist Card (Bottom Left) -->
+      <div class="px-4 py-3.5 bg-gradient-to-br from-blue-50/90 to-indigo-50/60 border-t border-slate-200 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">💡</span>
+            <span class="text-xs font-bold text-slate-900">¿Dudas del sistema?</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-blue-600 text-white">8 Guías</span>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-snug mb-2.5">
+          Aprende a cargar complejos, unidades, comprobantes y recibos.
+        </p>
+        <a
+          routerLink="/help"
+          (click)="onNavLinkClick()"
+          class="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95"
+        >
+          <span>Abrir Tutoriales</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- 4. Footer (Always at bottom) -->
+      <div class="p-3.5 border-t border-slate-200 text-xs text-slate-500 bg-slate-50/50 shrink-0 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-800 text-[11px]">Estudio Villoria</p>
+          <p class="text-[10px] text-slate-500">Gestión de Alquileres v1.0</p>
+        </div>
+        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Online</span>
       </div>
     </aside>
   `,
