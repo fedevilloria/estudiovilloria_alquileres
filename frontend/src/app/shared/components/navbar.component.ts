@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   host: {
-    class: 'sticky top-0 z-50 block w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs'
+    class: 'sticky top-0 z-30 block w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs'
   },
   template: `
     <header class="w-full">

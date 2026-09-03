@@ -267,22 +267,28 @@ export interface FaqItem {
 
       <!-- 5. Interactive Walkthrough Modal / Step Viewer -->
       @if (activeModalTutorial(); as tut) {
-        <div class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+        <div
+          class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
+          (click)="closeInteractiveModal()"
+        >
+          <div
+            class="relative bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl lg:max-w-4xl h-[92vh] sm:h-[86vh] max-h-[840px] flex flex-col overflow-hidden border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200"
+            (click)="$event.stopPropagation()"
+          >
             
-            <!-- Modal Header -->
-            <div class="bg-slate-900 text-white px-6 py-4.5 flex items-center justify-between gap-4 shrink-0 border-b border-slate-800">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <!-- Modal Header (Spacious with room to breathe) -->
+            <div class="bg-slate-900 text-white px-5 sm:px-7 py-4.5 sm:py-5.5 flex items-center justify-between gap-3 sm:gap-4 shrink-0 border-b border-slate-800">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
                   <app-icon [name]="tut.icon" class="w-6 h-6 text-white"></app-icon>
                 </div>
-                <div>
+                <div class="min-w-0 space-y-1">
                   <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-400 leading-none">{{ tut.categoryLabel }}</span>
-                    <span class="text-slate-500 text-xs leading-none">•</span>
-                    <span class="text-xs text-slate-300 font-semibold leading-none">{{ tut.estimatedMinutes }} min</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider text-blue-400 leading-none">{{ tut.categoryLabel }}</span>
+                    <span class="text-slate-600 text-xs leading-none">•</span>
+                    <span class="text-xs text-slate-300 font-semibold leading-none">{{ tut.estimatedMinutes }} min de lectura</span>
                   </div>
-                  <h3 class="font-extrabold text-base sm:text-lg text-white leading-tight mt-1">
+                  <h3 class="font-extrabold text-base sm:text-lg lg:text-xl text-white leading-snug tracking-tight">
                     {{ tut.title }}
                   </h3>
                 </div>
@@ -290,47 +296,51 @@ export interface FaqItem {
 
               <button
                 (click)="closeInteractiveModal()"
-                class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                class="p-2 sm:p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0 -mr-1"
                 title="Cerrar tutorial"
               >
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <app-icon name="close" class="w-5 h-5"></app-icon>
               </button>
             </div>
 
             <!-- Step Progress Indicator -->
-            <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-700">Paso {{ currentStepIndex() + 1 }} de {{ tut.steps.length }}:</span>
-                <span class="text-xs font-extrabold text-blue-700">{{ tut.steps[currentStepIndex()].title }}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                @for (step of tut.steps; track step.title; let i = $index) {
-                  <button
-                    (click)="currentStepIndex.set(i)"
-                    class="w-7 h-2 rounded-full transition-all cursor-pointer"
-                    [ngClass]="currentStepIndex() === i ? 'bg-blue-600 w-8' : i < currentStepIndex() ? 'bg-blue-300' : 'bg-slate-300'"
-                    [title]="'Ir al paso ' + (i + 1)"
-                  ></button>
-                }
+            <div class="bg-slate-50 px-5 sm:px-7 py-2.5 sm:py-3 border-b border-slate-200/80 shrink-0">
+              <div class="flex items-center justify-between gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 sm:px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] sm:text-xs font-black shrink-0 leading-normal">
+                    Paso {{ currentStepIndex() + 1 }} de {{ tut.steps.length }}
+                  </span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">
+                    {{ tut.steps[currentStepIndex()].title }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  @for (step of tut.steps; track step.title; let i = $index) {
+                    <button
+                      (click)="currentStepIndex.set(i)"
+                      class="h-2 rounded-full transition-all cursor-pointer"
+                      [ngClass]="currentStepIndex() === i ? 'bg-blue-600 w-6 sm:w-7' : i < currentStepIndex() ? 'bg-blue-300 w-2.5 sm:w-3' : 'bg-slate-300 w-2.5 sm:w-3'"
+                      [title]="'Ir al paso ' + (i + 1)"
+                    ></button>
+                  }
+                </div>
               </div>
             </div>
 
-            <!-- Modal Body (Scrollable) -->
-            <div class="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
+            <!-- Modal Body (Independent Scrollable Container) -->
+            <div class="p-5 sm:p-7 overflow-y-auto flex-1 min-h-0 space-y-5 sm:space-y-6 overscroll-contain">
               
               <!-- Step Content Box -->
-              <div class="space-y-4">
+              <div class="space-y-3 sm:space-y-4">
                 <div class="flex items-start gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                  <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-md">
                     {{ currentStepIndex() + 1 }}
                   </div>
-                  <div>
-                    <h4 class="text-lg font-black text-slate-900">
+                  <div class="min-w-0 flex-1">
+                    <h4 class="text-base sm:text-lg font-black text-slate-900 leading-tight">
                       {{ tut.steps[currentStepIndex()].title }}
                     </h4>
-                    <p class="text-sm text-slate-600 mt-1 leading-relaxed whitespace-pre-line">
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">
                       {{ tut.steps[currentStepIndex()].description }}
                     </p>
                   </div>
@@ -338,7 +348,7 @@ export interface FaqItem {
 
                 <!-- Highlight Box if present -->
                 @if (tut.steps[currentStepIndex()].highlight) {
-                  <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
+                  <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
                     <app-icon name="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></app-icon>
                     <div class="text-xs text-amber-900 leading-relaxed font-medium">
                       <strong class="font-bold block mb-0.5">Nota importante:</strong>
@@ -349,15 +359,15 @@ export interface FaqItem {
               </div>
 
               <!-- Visual Realistic Mockup Illustration of the Step -->
-              <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-950 p-4 sm:p-6 text-white shadow-inner">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-xs text-slate-400">
+              <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-950 p-3 sm:p-5 text-white shadow-inner">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800 text-xs text-slate-400">
                   <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                    <span class="font-mono text-[11px] text-slate-300 ml-2">Estudio Villoria • Alquileres</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="font-mono text-[11px] text-slate-300 ml-1 sm:ml-2">Estudio Villoria • Alquileres</span>
                   </div>
-                  <span class="text-[11px] bg-blue-900/60 text-blue-300 px-2.5 py-0.5 rounded-full font-bold border border-blue-700/50">
+                  <span class="text-[10px] sm:text-[11px] bg-blue-900/60 text-blue-300 px-2 py-0.5 rounded-full font-bold border border-blue-700/50">
                     Captura Interactiva
                   </span>
                 </div>
@@ -647,12 +657,12 @@ export interface FaqItem {
               }
             </div>
 
-            <!-- Modal Bottom Navigation Controls -->
-            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+            <!-- Modal Bottom Navigation Controls (Fixed at bottom) -->
+            <div class="bg-slate-50 px-5 sm:px-7 py-3 sm:py-3.5 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
               <button
                 (click)="prevStep()"
                 [disabled]="currentStepIndex() === 0"
-                class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                class="px-3.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
               >
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -664,7 +674,7 @@ export interface FaqItem {
                 @if (currentStepIndex() < tut.steps.length - 1) {
                   <button
                     (click)="nextStep()"
-                    class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    class="px-4 sm:px-5 py-2 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <span>Siguiente Paso</span>
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -674,7 +684,7 @@ export interface FaqItem {
                 } @else {
                   <button
                     (click)="closeInteractiveModal()"
-                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    class="px-4 sm:px-5 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <app-icon name="check" class="w-4 h-4"></app-icon>
                     <span>¡Entendido, Finalizar!</span>
