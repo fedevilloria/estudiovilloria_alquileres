@@ -17,15 +17,18 @@ export class SettingsService {
       settings = await this.prisma.agencySettings.create({
         data: {
           id: 'default',
-          agencyName: 'Inmobiliaria Central',
+          agencyName: 'Estudio Villoria',
           cuit: '30-71234567-8',
-          address: 'Av. Siempre Viva 742',
-          phone: '+54 9 11 4321-8765',
-          email: 'contacto@inmobiliariacentral.com',
+          address: 'Rivadavia 375, Villa María',
+          phone: '+54 9 353 406-5517',
+          email: 'estudiovilloria@hotmail.com',
+          logoUrl: '/api/uploads/logo.png',
           defaultDailyInterestRate: 0.02,
           alertExpiringDaysThreshold: 30,
         },
       });
+    } else if (!settings.logoUrl) {
+      settings.logoUrl = '/api/uploads/logo.png';
     }
 
     return settings;

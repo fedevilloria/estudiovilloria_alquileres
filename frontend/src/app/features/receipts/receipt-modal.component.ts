@@ -362,6 +362,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   savedReceipt = signal<PaymentReceipt | null>(null);
   logoDataUrl = signal<string | null>(null);
   logoFailed = signal(false);
+  logoFallbackTried = signal(false);
   isSaving = signal(false);
   isSaved = signal(false);
 
@@ -370,12 +371,19 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
     const direct = this.logoDataUrl();
     if (direct) return direct;
     const raw = this.agency()?.logoUrl;
-    if (!raw) return null;
-    return this.getLogoUrl(raw);
+    if (raw && !this.logoFallbackTried()) {
+      return this.getLogoUrl(raw);
+    }
+    return '/assets/logo.png';
   }
 
   onLogoError() {
-    this.logoFailed.set(true);
+    if (!this.logoFallbackTried()) {
+      this.logoFallbackTried.set(true);
+      this.logoDataUrl.set('/assets/logo.png');
+    } else {
+      this.logoFailed.set(true);
+    }
   }
 
   periodInput = '';
@@ -435,6 +443,8 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isOpen']) {
       if (changes['isOpen'].currentValue === true) {
+        this.logoFailed.set(false);
+        this.logoFallbackTried.set(false);
         if (this.existingReceipt) {
           this.savedReceipt.set(null);
           this.loadExistingReceipt(this.existingReceipt);
@@ -601,17 +611,20 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
       });
   }
 
-  private convertLogoToBase64(url: string) {
-    if (!url) return;
+  private convertLogoToBase64(url?: string | null) {
+    const targetUrl = url || '/assets/logo.png';
     this.logoFailed.set(false);
 
-    if (url.startsWith('data:')) {
-      this.logoDataUrl.set(url);
+    if (targetUrl.startsWith('data:')) {
+      this.logoDataUrl.set(targetUrl);
       return;
     }
 
-    const fullUrl = resolveFileUrl(url);
-    if (!fullUrl) return;
+    const fullUrl = resolveFileUrl(targetUrl);
+    if (!fullUrl) {
+      this.logoDataUrl.set('/assets/logo.png');
+      return;
+    }
 
     fetch(fullUrl)
       .then((res) => {
@@ -628,7 +641,11 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
         reader.readAsDataURL(blob);
       })
       .catch(() => {
-        this.logoDataUrl.set(fullUrl);
+        if (targetUrl !== '/assets/logo.png') {
+          this.convertLogoToBase64('/assets/logo.png');
+        } else {
+          this.logoDataUrl.set('/assets/logo.png');
+        }
       });
   }
 

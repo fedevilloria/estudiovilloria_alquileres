@@ -98,10 +98,15 @@ export class UploadsController {
   serveFile(@Param('filename') filename: string, @Res() res: Response) {
     // Sanitizar nombre de archivo para evitar Path Traversal
     const safeFilename = filename.replace(/[^a-zA-Z0-9_.-]/g, '');
-    const filePath = join(uploadPath, safeFilename);
+    let filePath = join(uploadPath, safeFilename);
 
     if (!existsSync(filePath)) {
-      throw new NotFoundException('Archivo no encontrado');
+      const defaultAssetPath = join(process.cwd(), 'default-assets', safeFilename);
+      if (existsSync(defaultAssetPath)) {
+        filePath = defaultAssetPath;
+      } else {
+        throw new NotFoundException('Archivo no encontrado');
+      }
     }
 
     const mimeTypes: Record<string, string> = {
