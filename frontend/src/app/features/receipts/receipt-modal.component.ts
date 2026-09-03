@@ -25,10 +25,10 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
               </span>
               <div>
                 <h3 class="font-bold text-sm sm:text-base">
-                  {{ existingReceipt ? ('Recibo Emitido ' + receiptNumber()) : 'Generador de Recibo de Pago' }}
+                  {{ (existingReceipt || savedReceipt()) ? ('Recibo Emitido ' + receiptNumber()) : 'Generador de Recibo de Pago' }}
                 </h3>
                 <p class="text-[11px] text-slate-300">
-                  {{ existingReceipt ? 'Detalle oficial y reimpresión de comprobante' : 'Vista previa y emisión oficial' }}
+                  {{ (existingReceipt || savedReceipt()) ? 'Detalle oficial y reimpresión de comprobante' : 'Vista previa y emisión oficial' }}
                 </p>
               </div>
             </div>
@@ -44,12 +44,12 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 Imprimir Recibo
               </button>
 
-              @if (existingReceipt) {
+              @if (existingReceipt || savedReceipt() || isSaved()) {
                 <span class="px-3 py-1.5 bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono font-bold rounded-xl flex items-center gap-1.5 shadow-xs">
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                   {{ receiptNumber() }}
                 </span>
-              } @else if (!isSaved()) {
+              } @else {
                 <button
                   (click)="saveReceipt()"
                   [disabled]="isSaving()"
@@ -60,10 +60,6 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                   </svg>
                   {{ isSaving() ? 'Guardando...' : 'Guardar en Historial' }}
                 </button>
-              } @else {
-                <span class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs">
-                  ✓ Guardado ({{ receiptNumber() }})
-                </span>
               }
 
               <button
@@ -221,7 +217,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-100/80 p-3 rounded-xl border border-slate-200 text-xs">
                 <div>
                   <p class="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Inquilino / Locatario</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">{{ (existingReceipt ? existingReceipt.tenantName : unit?.currentTenantName) || 'Inquilino no especificado' }}</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">{{ (savedReceipt() ? savedReceipt()?.tenantName : (existingReceipt ? existingReceipt.tenantName : unit?.currentTenantName)) || 'Inquilino no especificado' }}</p>
                   @if (unit?.currentTenantPhone) {
                     <p class="text-slate-600 text-[11px] mt-0.5">Tel: {{ unit?.currentTenantPhone }}</p>
                   }
@@ -230,7 +226,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 <div>
                   <p class="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Inmueble / Unidad Alquilable</p>
                   <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
-                    {{ (existingReceipt ? existingReceipt.propertyAddress : (unit?.complex?.address + ' — ' + unit?.identifier)) }}
+                    {{ (savedReceipt() ? savedReceipt()?.propertyAddress : (existingReceipt ? existingReceipt.propertyAddress : (unit?.complex?.address + ' — ' + unit?.identifier))) }}
                   </p>
                   <p class="text-slate-600 text-[11px] mt-0.5">Complejo: {{ unit?.complex?.alias || '' }}</p>
                 </div>
@@ -363,6 +359,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   agency = signal<AgencySettings | null>(null);
   previewData = signal<ReceiptPreview | null>(null);
   receiptNumber = signal<string>('');
+  savedReceipt = signal<PaymentReceipt | null>(null);
   logoDataUrl = signal<string | null>(null);
   logoFailed = signal(false);
   isSaving = signal(false);
@@ -404,6 +401,9 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   get calculatedTotal(): number {
+    if (this.savedReceipt()) {
+      return this.savedReceipt()!.totalAmount;
+    }
     if (this.existingReceipt) {
       return this.existingReceipt.totalAmount;
     }
@@ -433,8 +433,44 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['existingReceipt'] || changes['isOpen'] || changes['unit']) {
-      this.initModalData();
+    if (changes['isOpen']) {
+      if (changes['isOpen'].currentValue === true) {
+        if (this.existingReceipt) {
+          this.savedReceipt.set(null);
+          this.loadExistingReceipt(this.existingReceipt);
+        } else {
+          this.savedReceipt.set(null);
+          this.isSaved.set(false);
+          this.receiptNumber.set('');
+          this.loadAgencyAndPreview();
+        }
+      } else {
+        this.savedReceipt.set(null);
+      }
+      return;
+    }
+
+    if (changes['existingReceipt']) {
+      if (this.existingReceipt) {
+        this.savedReceipt.set(null);
+        this.loadExistingReceipt(this.existingReceipt);
+      }
+      return;
+    }
+
+    if (changes['unit']) {
+      // If a receipt was already saved in this session or we are viewing an existing one,
+      // DO NOT reset or re-query next correlative when unit reloads in background!
+      if (this.savedReceipt()) {
+        return;
+      }
+      if (this.existingReceipt) {
+        return;
+      }
+      if (this.isSaved()) {
+        return;
+      }
+      this.loadAgencyAndPreview();
     }
   }
 
@@ -537,7 +573,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   recalculate() {
-    if (this.existingReceipt) return;
+    if (this.existingReceipt || this.savedReceipt() || this.isSaved()) return;
     if (!this.unit) return;
 
     this.receiptsService
@@ -597,7 +633,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   saveReceipt(andPrint = false) {
-    if (!this.unit || !this.previewData() || this.existingReceipt) return;
+    if (!this.unit || !this.previewData() || this.existingReceipt || this.savedReceipt() || this.isSaved()) return;
 
     this.isSaving.set(true);
     const prev = this.previewData()!.receiptDetails;
@@ -632,7 +668,9 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
         next: (receipt) => {
           this.isSaving.set(false);
           this.isSaved.set(true);
+          this.savedReceipt.set(receipt);
           this.receiptNumber.set(receipt.receiptNumber);
+          this.loadExistingReceipt(receipt);
           this.toastService.success(`Recibo ${receipt.receiptNumber} guardado en el historial y estado de pago actualizado`);
           this.receiptGenerated.emit(receipt);
           if (andPrint) {
@@ -647,7 +685,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   printReceipt() {
-    if (!this.isSaved() && !this.existingReceipt) {
+    if (!this.isSaved() && !this.existingReceipt && !this.savedReceipt()) {
       this.saveReceipt(true);
     } else {
       this.executePrint();
@@ -658,16 +696,17 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
     const ag = this.agency();
     const prev = this.previewData();
     const details = prev?.receiptDetails;
-    const u = this.existingReceipt
+    const currentRec = this.savedReceipt() || this.existingReceipt;
+    const u = currentRec
       ? {
           ...this.unit,
-          currentTenantName: this.existingReceipt.tenantName,
+          currentTenantName: currentRec.tenantName,
           currentTenantPhone: this.unit?.currentTenantPhone,
           complex: this.unit?.complex,
-          identifier: this.existingReceipt.unitIdentifier,
+          identifier: currentRec.unitIdentifier,
         }
       : this.unit;
-    const recNum = this.receiptNumber() || this.existingReceipt?.receiptNumber || 'REC-PROVISORIO';
+    const recNum = this.receiptNumber() || currentRec?.receiptNumber || 'REC-PROVISORIO';
     const logo = this.logoUrlToDisplay;
 
     const formatArs = (num?: number | null) => {

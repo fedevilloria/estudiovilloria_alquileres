@@ -640,7 +640,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
       [unit]="unit() || undefined"
       [existingReceipt]="selectedReceiptToView()"
       (close)="isReceiptModalOpen = false; selectedReceiptToView.set(null)"
-      (receiptGenerated)="onReceiptGenerated()"
+      (receiptGenerated)="onReceiptGenerated($event)"
     ></app-receipt-modal>
 
     <!-- Modal: Cambiar Inquilino -->
@@ -1129,7 +1129,8 @@ export class UnitDetailComponent implements OnInit {
     this.isReceiptModalOpen = true;
   }
 
-  onReceiptGenerated() {
+  onReceiptGenerated(receipt: PaymentReceipt) {
+    this.selectedReceiptToView.set(receipt);
     this.loadUnit();
   }
 
