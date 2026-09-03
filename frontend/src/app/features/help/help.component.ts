@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AppIconComponent } from '../../shared/components/icon.component';
+import { TeleportToBodyDirective } from '../../shared/directives/teleport.directive';
 
 export interface TutorialStep {
   title: string;
@@ -38,7 +39,7 @@ export interface FaqItem {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent, TeleportToBodyDirective],
   template: `
     <div class="space-y-8 max-w-7xl mx-auto pb-12">
       <!-- 1. Header & Hero Banner -->
@@ -268,11 +269,12 @@ export interface FaqItem {
       <!-- 5. Interactive Walkthrough Modal / Step Viewer -->
       @if (activeModalTutorial(); as tut) {
         <div
-          class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
+          appTeleportToBody
+          class="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
           (click)="closeInteractiveModal()"
         >
           <div
-            class="relative bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl lg:max-w-4xl h-[92vh] sm:h-[86vh] max-h-[840px] flex flex-col overflow-hidden border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200"
+            class="relative bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl lg:max-w-4xl h-[90vh] sm:h-[85vh] max-h-[820px] flex flex-col overflow-hidden border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200"
             (click)="$event.stopPropagation()"
           >
             

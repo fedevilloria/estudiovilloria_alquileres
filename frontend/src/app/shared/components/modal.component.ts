@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TeleportToBodyDirective } from '../directives/teleport.directive';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TeleportToBodyDirective],
   template: `
     @if (isOpen) {
-      <div class="fixed inset-0 z-50 overflow-y-auto no-print">
+      <div appTeleportToBody class="fixed inset-0 z-[9999] overflow-y-auto no-print">
         <!-- Backdrop -->
         <div
           class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
