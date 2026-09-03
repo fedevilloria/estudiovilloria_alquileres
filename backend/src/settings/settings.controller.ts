@@ -16,6 +16,7 @@ export class SettingsController {
   constructor(private settingsService: SettingsService) {}
 
   @Get()
+  @Roles(Role.ADMIN_PRINCIPAL, Role.ADMIN, Role.GESTOR, Role.CONSULTA)
   @ApiOperation({ summary: 'Obtener la configuración general del sistema e inmobiliaria' })
   async getSettings() {
     return this.settingsService.getSettings();

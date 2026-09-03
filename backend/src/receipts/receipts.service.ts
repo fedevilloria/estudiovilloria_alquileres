@@ -139,14 +139,26 @@ export class ReceiptsService {
     const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const defaultPeriod = `${monthNames[issueDate.getMonth()]} ${issueDate.getFullYear()}`;
 
-    // Calcular próximo correlativo estimado de recibo: REC-YYYY-XXXX
+    // Calcular próximo correlativo de recibo para esta unidad: REC-YYYY-XXXX
     const currentYear = issueDate.getFullYear();
-    const countThisYear = await this.prisma.paymentReceipt.count({
+    const lastReceipt = await this.prisma.paymentReceipt.findFirst({
       where: {
+        unitId: unit.id,
         receiptNumber: { startsWith: `REC-${currentYear}` },
       },
+      orderBy: { receiptNumber: 'desc' },
+      select: { receiptNumber: true },
     });
-    const nextNumber = String(countThisYear + 1).padStart(4, '0');
+
+    let nextSeq = 1;
+    if (lastReceipt?.receiptNumber) {
+      const parts = lastReceipt.receiptNumber.split('-');
+      const lastNum = parseInt(parts[parts.length - 1], 10);
+      if (!isNaN(lastNum)) {
+        nextSeq = lastNum + 1;
+      }
+    }
+    const nextNumber = String(nextSeq).padStart(4, '0');
     const nextReceiptNumber = `REC-${currentYear}-${nextNumber}`;
 
     return {
@@ -201,22 +213,33 @@ export class ReceiptsService {
       throw new NotFoundException('Unidad no encontrada');
     }
 
-    // Generar correlativo de recibo único: REC-YYYY-XXXX
-    const currentYear = new Date().getFullYear();
-    const countThisYear = await this.prisma.paymentReceipt.count({
+    const issueDateObj = parseLocalDate(dto.issueDate);
+    const currentYear = issueDateObj.getFullYear();
+
+    // Generar correlativo de recibo único para esta unidad: REC-YYYY-XXXX
+    const lastReceipt = await this.prisma.paymentReceipt.findFirst({
       where: {
+        unitId: unit.id,
         receiptNumber: { startsWith: `REC-${currentYear}` },
       },
+      orderBy: { receiptNumber: 'desc' },
+      select: { receiptNumber: true },
     });
 
-    const nextNumber = String(countThisYear + 1).padStart(4, '0');
+    let nextSeq = 1;
+    if (lastReceipt?.receiptNumber) {
+      const parts = lastReceipt.receiptNumber.split('-');
+      const lastNum = parseInt(parts[parts.length - 1], 10);
+      if (!isNaN(lastNum)) {
+        nextSeq = lastNum + 1;
+      }
+    }
+    const nextNumber = String(nextSeq).padStart(4, '0');
     const receiptNumber = `REC-${currentYear}-${nextNumber}`;
 
     const propertyAddress = dto.propertyAddress || `${unit.complex.address} — ${unit.identifier}`;
     const tenantName = dto.tenantName || unit.currentTenantName || 'Sin Inquilino';
     const unitIdentifier = dto.unitIdentifier || unit.identifier;
-
-    const issueDateObj = parseLocalDate(dto.issueDate);
 
     const receipt = await this.prisma.paymentReceipt.create({
       data: {

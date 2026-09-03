@@ -187,12 +187,12 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
               <!-- 1. Header: Logo & Real Estate Data -->
               <div class="flex items-center justify-between pb-3.5 border-b-2 border-slate-900 gap-3">
                 <div class="flex items-center">
-                  @if (logoDataUrl() || agency()?.logoUrl) {
+                  @if (logoUrlToDisplay) {
                     <img
-                      [src]="logoDataUrl() || getLogoUrl(agency()?.logoUrl)"
+                      [src]="logoUrlToDisplay"
                       alt="Logo Inmobiliaria"
                       class="h-12 sm:h-14 max-h-16 w-auto max-w-[220px] object-contain shrink-0"
-                      crossorigin="anonymous"
+                      (error)="onLogoError()"
                     />
                   } @else {
                     <div class="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center font-black text-xl shadow shrink-0">
@@ -364,8 +364,22 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   previewData = signal<ReceiptPreview | null>(null);
   receiptNumber = signal<string>('');
   logoDataUrl = signal<string | null>(null);
+  logoFailed = signal(false);
   isSaving = signal(false);
   isSaved = signal(false);
+
+  get logoUrlToDisplay(): string | null {
+    if (this.logoFailed()) return null;
+    const direct = this.logoDataUrl();
+    if (direct) return direct;
+    const raw = this.agency()?.logoUrl;
+    if (!raw) return null;
+    return this.getLogoUrl(raw);
+  }
+
+  onLogoError() {
+    this.logoFailed.set(true);
+  }
 
   periodInput = '';
   issueDateInput = new Date().toISOString().split('T')[0];
@@ -552,6 +566,14 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   private convertLogoToBase64(url: string) {
+    if (!url) return;
+    this.logoFailed.set(false);
+
+    if (url.startsWith('data:')) {
+      this.logoDataUrl.set(url);
+      return;
+    }
+
     const fullUrl = resolveFileUrl(url);
     if (!fullUrl) return;
 
@@ -646,7 +668,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
         }
       : this.unit;
     const recNum = this.receiptNumber() || this.existingReceipt?.receiptNumber || 'REC-PROVISORIO';
-    const logo = this.logoDataUrl() || this.getLogoUrl(ag?.logoUrl);
+    const logo = this.logoUrlToDisplay;
 
     const formatArs = (num?: number | null) => {
       if (num === null || num === undefined) return '0';

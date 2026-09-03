@@ -357,15 +357,47 @@ export class SettingsComponent implements OnInit {
 
   onLogoSelected(event: any) {
     const file = event.target.files[0];
-    if (file) {
-      this.uploadsService.uploadFile(file).subscribe({
-        next: (res) => {
-          this.formData.logoUrl = res.url;
-          this.toastService.success('Logo subido correctamente. Haz clic en Guardar para confirmar.');
-        },
-        error: () => this.toastService.error('Error al subir logo'),
-      });
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.toastService.error('La imagen no debe superar los 5 MB');
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const img = new Image();
+      img.onload = () => {
+        // Optimizar dimensiones del logo manteniendo relación de aspecto (max 400x200)
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const maxW = 400;
+        const maxH = 200;
+
+        if (width > maxW || height > maxH) {
+          const ratio = Math.min(maxW / width, maxH / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+
+        // Convertir a Data URL PNG (soporta transparencia perfecta)
+        const base64Url = canvas.toDataURL('image/png', 0.95);
+        this.formData.logoUrl = base64Url;
+        this.toastService.success('Logo cargado y optimizado. Haz clic en "Guardar Cambios" para confirmar.');
+      };
+      img.onerror = () => {
+        this.formData.logoUrl = e.target.result;
+        this.toastService.success('Logo cargado. Haz clic en "Guardar Cambios" para confirmar.');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   saveSettings() {

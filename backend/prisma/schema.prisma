@@ -233,7 +233,7 @@ model Repair {
 
 model PaymentReceipt {
   id                    String   @id @default(uuid())
-  receiptNumber         String   @unique // Ej. "REC-2026-0001"
+  receiptNumber         String   // Ej. "REC-2026-0001"
   unitId                String
   unit                  Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
   periodMonthYear       String   // Ej. "Agosto 2026" o "2026-08"
@@ -255,6 +255,7 @@ model PaymentReceipt {
   customManualFields    String?  // JSON opcional con campos manuales
   createdAt             DateTime @default(now())
 
+  @@unique([unitId, receiptNumber])
   @@map("payment_receipts")
 }
 
