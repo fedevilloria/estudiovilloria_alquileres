@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { DashboardService } from '../../core/services/api.services';
 import { ToastService } from '../../core/services/toast.service';
+import { AppIconComponent } from '../../shared/components/icon.component';
 import { DashboardMetrics } from '../../core/models/models';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AppIconComponent],
   template: `
     <div class="space-y-6">
       <!-- Title & Header -->
@@ -34,7 +35,10 @@ import { DashboardMetrics } from '../../core/models/models';
         <!-- Ocupación -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Tasa de Ocupación</span>
+            <span class="flex items-center gap-1.5">
+              <app-icon name="building" class="w-4 h-4 text-blue-600"></app-icon>
+              <span>Tasa de Ocupación</span>
+            </span>
             <span class="text-blue-600">{{ metrics()?.occupancy?.occupancyRate || 0 }}%</span>
           </div>
           <p class="text-3xl font-black text-slate-900">
@@ -48,7 +52,10 @@ import { DashboardMetrics } from '../../core/models/models';
         <!-- Facturación Mes Actual -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-emerald-600 uppercase tracking-wider">
-            <span>Cobrado Este Mes</span>
+            <span class="flex items-center gap-1.5">
+              <app-icon name="currency" class="w-4 h-4 text-emerald-600"></app-icon>
+              <span>Cobrado Este Mes</span>
+            </span>
             <span class="text-emerald-700">{{ metrics()?.financial?.collectionRate || 0 }}%</span>
           </div>
           <p class="text-2xl font-black text-slate-900">
@@ -62,7 +69,10 @@ import { DashboardMetrics } from '../../core/models/models';
         <!-- Reparaciones Acumuladas -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Gastos en Reparaciones</span>
+            <span class="flex items-center gap-1.5">
+              <app-icon name="wrench" class="w-4 h-4 text-slate-500"></app-icon>
+              <span>Reparaciones</span>
+            </span>
             <span class="text-slate-600">{{ metrics()?.repairs?.repairsCount || 0 }} intervenciones</span>
           </div>
           <p class="text-2xl font-black text-slate-900">
@@ -74,7 +84,10 @@ import { DashboardMetrics } from '../../core/models/models';
         <!-- Morosidad & Pendientes -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-rose-600 uppercase tracking-wider">
-            <span>Meses en Deuda / Mora</span>
+            <span class="flex items-center gap-1.5">
+              <app-icon name="alert-circle" class="w-4 h-4 text-rose-600"></app-icon>
+              <span>Meses en Deuda / Mora</span>
+            </span>
             <span class="text-rose-600">Alerta</span>
           </div>
           <p class="text-3xl font-black text-rose-600">

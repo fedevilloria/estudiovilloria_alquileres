@@ -2,11 +2,12 @@ import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { AppIconComponent } from './icon.component';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AppIconComponent],
   template: `
     <!-- Mobile Backdrop -->
     @if (isOpen) {
@@ -145,7 +146,7 @@ import { AuthService } from '../../core/services/auth.service';
       <div class="px-4 py-3.5 bg-gradient-to-br from-blue-50/90 to-indigo-50/60 border-t border-slate-200 shrink-0">
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-2">
-            <span class="text-sm">💡</span>
+            <app-icon name="lightbulb" class="w-4 h-4 text-amber-500"></app-icon>
             <span class="text-xs font-bold text-slate-900">¿Dudas del sistema?</span>
           </div>
           <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-blue-600 text-white">8 Guías</span>

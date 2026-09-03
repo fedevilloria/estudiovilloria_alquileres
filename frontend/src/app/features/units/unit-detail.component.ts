@@ -15,6 +15,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { ModalComponent } from '../../shared/components/modal.component';
 import { BadgeComponent } from '../../shared/components/badge.component';
 import { ReceiptModalComponent } from '../receipts/receipt-modal.component';
+import { AppIconComponent } from '../../shared/components/icon.component';
 import {
   Unit,
   Contract,
@@ -30,7 +31,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 @Component({
   selector: 'app-unit-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ModalComponent, BadgeComponent, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ModalComponent, BadgeComponent, ReceiptModalComponent, AppIconComponent],
   template: `
     <div class="space-y-6">
       <!-- Top Breadcrumbs & Unit Header -->
@@ -114,10 +115,16 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
           </div>
           <div class="flex items-center gap-4 text-slate-600">
             @if (unit()?.currentTenantPhone) {
-              <span class="flex items-center gap-1">📞 {{ unit()?.currentTenantPhone }}</span>
+              <span class="flex items-center gap-1.5">
+                <app-icon name="phone" class="w-3.5 h-3.5 text-blue-600"></app-icon>
+                <span>{{ unit()?.currentTenantPhone }}</span>
+              </span>
             }
             @if (unit()?.currentTenantEmail) {
-              <span class="flex items-center gap-1">✉️ {{ unit()?.currentTenantEmail }}</span>
+              <span class="flex items-center gap-1.5">
+                <app-icon name="mail" class="w-3.5 h-3.5 text-blue-600"></app-icon>
+                <span>{{ unit()?.currentTenantEmail }}</span>
+              </span>
             }
             @if (unit()?.rentalStartDate) {
               <span class="text-slate-400">Inicio: {{ unit()?.rentalStartDate | date:'dd/MM/yyyy' }}</span>
@@ -131,10 +138,11 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
         <div class="flex space-x-2 sm:space-x-4 overflow-x-auto pb-px">
           <button
             (click)="activeTab = 'contracts'"
-            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2"
+            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2 cursor-pointer"
             [ngClass]="activeTab === 'contracts' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
           >
-            <span>📜 Contrato</span>
+            <app-icon name="contract" class="w-4 h-4"></app-icon>
+            <span>Contrato</span>
             @if (unit()?.activeContract) {
               <span class="px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded text-[10px]">Activo</span>
             }
@@ -142,10 +150,11 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 
           <button
             (click)="activeTab = 'payments'"
-            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2"
+            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2 cursor-pointer"
             [ngClass]="activeTab === 'payments' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
           >
-            <span>💳 Comprobantes y Pagos</span>
+            <app-icon name="card" class="w-4 h-4"></app-icon>
+            <span>Comprobantes y Pagos</span>
             <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-semibold">
               {{ unit()?.payments?.length || 0 }}
             </span>
@@ -153,10 +162,11 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 
           <button
             (click)="activeTab = 'repairs'"
-            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2"
+            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2 cursor-pointer"
             [ngClass]="activeTab === 'repairs' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
           >
-            <span>🔧 Reparaciones</span>
+            <app-icon name="wrench" class="w-4 h-4"></app-icon>
+            <span>Reparaciones</span>
             <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-semibold">
               {{ unit()?.repairs?.length || 0 }}
             </span>
@@ -164,10 +174,11 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 
           <button
             (click)="activeTab = 'receipts'"
-            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2"
+            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2 cursor-pointer"
             [ngClass]="activeTab === 'receipts' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
           >
-            <span>🧾 Recibos Emitidos</span>
+            <app-icon name="receipt" class="w-4 h-4"></app-icon>
+            <span>Recibos Emitidos</span>
             <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-semibold">
               {{ unit()?.receipts?.length || 0 }}
             </span>
@@ -175,10 +186,11 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 
           <button
             (click)="activeTab = 'tenants'"
-            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2"
+            class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-2 cursor-pointer"
             [ngClass]="activeTab === 'tenants' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
           >
-            <span>👥 Historial Inquilinos</span>
+            <app-icon name="users" class="w-4 h-4"></app-icon>
+            <span>Historial Inquilinos</span>
             <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-semibold">
               {{ unit()?.tenantHistory?.length || 0 }}
             </span>
@@ -376,7 +388,10 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                   <!-- Late fee explanation & amounts -->
                   @if (p.status === 'PAGADO_CON_MORA') {
                     <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1">
-                      <p class="font-bold">⚠️ Liquidación con mora aplicada:</p>
+                      <p class="font-bold flex items-center gap-1.5">
+                        <app-icon name="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></app-icon>
+                        <span>Liquidación con mora aplicada:</span>
+                      </p>
                       <p class="text-[11px] font-mono">
                         {{ p.daysLateApplied }} días × {{ (p.dailyInterestRateApplied || 0.02) * 100 }}% diario = $ {{ p.interestAmountCalculated | number }} interés
                       </p>
@@ -386,7 +401,10 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                     </div>
                   } @else if (p.status === 'PENDIENTE' && p.liveCalculation) {
                     <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 text-xs text-rose-900 space-y-1">
-                      <p class="font-bold">🚨 Estado de deuda a hoy:</p>
+                      <p class="font-bold flex items-center gap-1.5">
+                        <app-icon name="alert-circle" class="w-3.5 h-3.5 text-rose-600"></app-icon>
+                        <span>Estado de deuda a hoy:</span>
+                      </p>
                       <p class="text-[11px]">{{ p.liveCalculation.explanation }}</p>
                       @if (p.liveCalculation.isLate) {
                         <p class="font-black text-rose-950 pt-1 border-t border-rose-200">
@@ -398,8 +416,9 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 
                   <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     @if (p.voucherFileUrl) {
-                      <a [href]="resolveUrl(p.voucherFileUrl)" target="_blank" class="text-blue-600 font-bold hover:underline flex items-center gap-1">
-                        📎 Ver Comprobante
+                      <a [href]="resolveUrl(p.voucherFileUrl)" target="_blank" class="text-blue-600 font-bold hover:underline flex items-center gap-1.5">
+                        <app-icon name="paperclip" class="w-3.5 h-3.5"></app-icon>
+                        <span>Ver Comprobante</span>
                       </a>
                     } @else {
                       <span class="text-slate-400 italic">Sin comprobante adjunto</span>
@@ -967,7 +986,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
           @if (repairFormData.receiptFileUrl) {
             <div class="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-xl mb-2">
               <div class="flex items-center gap-2 overflow-hidden">
-                <span class="text-base shrink-0">📎</span>
+                <app-icon name="paperclip" class="w-4 h-4 text-blue-600 shrink-0"></app-icon>
                 <a [href]="resolveUrl(repairFormData.receiptFileUrl)" target="_blank" class="text-xs font-bold text-blue-700 hover:underline truncate">
                   Ver archivo adjunto
                 </a>

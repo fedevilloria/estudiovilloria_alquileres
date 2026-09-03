@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { AppIconComponent } from '../../shared/components/icon.component';
 
 export interface TutorialStep {
   title: string;
@@ -37,7 +38,7 @@ export interface FaqItem {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent],
   template: `
     <div class="space-y-8 max-w-7xl mx-auto pb-12">
       <!-- 1. Header & Hero Banner -->
@@ -49,7 +50,7 @@ export interface FaqItem {
         <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div class="space-y-3 max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-400/30 backdrop-blur-md">
-              <span>💡</span>
+              <app-icon name="lightbulb" class="w-3.5 h-3.5 text-blue-300"></app-icon>
               <span>Centro de Ayuda & Guías Paso a Paso</span>
             </div>
             <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
@@ -115,7 +116,7 @@ export interface FaqItem {
               ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
               : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
           >
-            <span>{{ cat.icon }}</span>
+            <app-icon [name]="cat.icon" class="w-4 h-4"></app-icon>
             <span>{{ cat.label }}</span>
             <span
               class="px-1.5 py-0.2 rounded-md text-[10px] font-black"
@@ -143,8 +144,8 @@ export interface FaqItem {
       <!-- 4. Tutorial Cards Grid -->
       @if (filteredTutorials().length === 0) {
         <div class="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-          <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
-            🔍
+          <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <app-icon name="search" class="w-8 h-8 text-slate-400"></app-icon>
           </div>
           <h3 class="text-lg font-bold text-slate-800">No encontramos resultados para "{{ searchQuery }}"</h3>
           <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
@@ -170,15 +171,16 @@ export interface FaqItem {
                 <!-- Meta Header -->
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2">
-                    <span class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl shadow-xs border border-blue-100">
-                      {{ tut.icon }}
-                    </span>
+                    <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shadow-xs border border-blue-100">
+                      <app-icon [name]="tut.icon" class="w-5 h-5 text-blue-600"></app-icon>
+                    </div>
                     <div>
                       <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider block">
                         {{ tut.categoryLabel }}
                       </span>
                       <span class="text-xs text-slate-400 flex items-center gap-1 font-medium">
-                        ⏱️ {{ tut.estimatedMinutes }} min de lectura • {{ tut.steps.length }} pasos
+                        <app-icon name="timer" class="w-3.5 h-3.5 text-slate-400"></app-icon>
+                        <span>{{ tut.estimatedMinutes }} min de lectura • {{ tut.steps.length }} pasos</span>
                       </span>
                     </div>
                   </div>
@@ -208,7 +210,8 @@ export interface FaqItem {
                 <!-- Step Highlights preview -->
                 <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2">
                   <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>📋 Resumen de pasos:</span>
+                    <app-icon name="clipboard" class="w-3.5 h-3.5 text-slate-500"></app-icon>
+                    <span>Resumen de pasos:</span>
                   </p>
                   <div class="space-y-1.5">
                     @for (step of tut.steps; track step.title; let i = $index) {
@@ -270,8 +273,8 @@ export interface FaqItem {
             <!-- Modal Header -->
             <div class="bg-slate-900 text-white px-6 py-4.5 flex items-center justify-between gap-4 shrink-0 border-b border-slate-800">
               <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-xl shadow-sm">
-                  {{ tut.icon }}
+                <span class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shadow-sm">
+                  <app-icon [name]="tut.icon" class="w-5 h-5 text-white"></app-icon>
                 </span>
                 <div>
                   <div class="flex items-center gap-2">
@@ -336,7 +339,7 @@ export interface FaqItem {
                 <!-- Highlight Box if present -->
                 @if (tut.steps[currentStepIndex()].highlight) {
                   <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
-                    <span class="text-lg">💡</span>
+                    <app-icon name="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></app-icon>
                     <div class="text-xs text-amber-900 leading-relaxed font-medium">
                       <strong class="font-bold block mb-0.5">Nota importante:</strong>
                       {{ tut.steps[currentStepIndex()].highlight }}
@@ -368,7 +371,7 @@ export interface FaqItem {
                       <div class="bg-white text-slate-900 rounded-xl p-5 shadow-lg border border-slate-200 max-w-lg mx-auto space-y-4">
                         <div class="flex items-center justify-between border-b pb-2">
                           <h5 class="font-bold text-sm text-slate-900">Registrar Nuevo Complejo</h5>
-                          <span class="text-xs text-slate-400">✕</span>
+                          <app-icon name="close" class="w-3.5 h-3.5 text-slate-400"></app-icon>
                         </div>
                         <div class="space-y-3 text-xs">
                           <div>
@@ -401,8 +404,9 @@ export interface FaqItem {
                         </div>
                         <div class="pt-2 flex justify-end gap-2 border-t">
                           <span class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">Cancelar</span>
-                          <span class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1 shadow animate-pulse">
-                            ✓ Guardar Complejo
+                          <span class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 shadow animate-pulse">
+                            <app-icon name="check" class="w-3.5 h-3.5"></app-icon>
+                            <span>Guardar Complejo</span>
                           </span>
                         </div>
                       </div>
@@ -413,7 +417,7 @@ export interface FaqItem {
                       <div class="bg-white text-slate-900 rounded-xl p-5 shadow-lg border border-slate-200 max-w-lg mx-auto space-y-4">
                         <div class="flex items-center justify-between border-b pb-2">
                           <h5 class="font-bold text-sm text-slate-900">Agregar Unidad al Complejo</h5>
-                          <span class="text-xs text-slate-400">✕</span>
+                          <app-icon name="close" class="w-3.5 h-3.5 text-slate-400"></app-icon>
                         </div>
                         <div class="space-y-3 text-xs">
                           <div class="grid grid-cols-2 gap-2">
@@ -425,8 +429,9 @@ export interface FaqItem {
                             </div>
                             <div>
                               <label class="font-bold text-slate-700 block mb-1">Tipo de Inmueble</label>
-                              <div class="p-2 border border-slate-300 rounded-lg bg-slate-50 text-slate-700">
-                                Departamento 🏢
+                              <div class="p-2 border border-slate-300 rounded-lg bg-slate-50 text-slate-700 flex items-center justify-between">
+                                <span>Departamento</span>
+                                <app-icon name="building" class="w-3.5 h-3.5 text-blue-600"></app-icon>
                               </div>
                             </div>
                           </div>
@@ -446,8 +451,9 @@ export interface FaqItem {
                           </div>
                         </div>
                         <div class="pt-2 flex justify-end gap-2 border-t">
-                          <span class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1 shadow">
-                            ✓ Guardar Unidad
+                          <span class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+                            <app-icon name="check" class="w-3.5 h-3.5"></app-icon>
+                            <span>Guardar Unidad</span>
                           </span>
                         </div>
                       </div>
@@ -458,7 +464,9 @@ export interface FaqItem {
                       <div class="bg-white text-slate-900 rounded-xl p-5 shadow-lg border border-slate-200 max-w-lg mx-auto space-y-3">
                         <div class="flex items-center justify-between border-b pb-2">
                           <div class="flex items-center gap-2">
-                            <span class="p-1.5 bg-blue-100 text-blue-700 rounded-lg font-bold text-xs">✏️</span>
+                            <span class="p-1.5 bg-blue-100 text-blue-700 rounded-lg font-bold text-xs flex items-center justify-center">
+                              <app-icon name="pencil" class="w-3.5 h-3.5"></app-icon>
+                            </span>
                             <h5 class="font-bold text-sm text-slate-900">Modificar Atributos de Unidad</h5>
                           </div>
                           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">Edición en tiempo real</span>
@@ -471,11 +479,14 @@ export interface FaqItem {
                           <div class="grid grid-cols-2 gap-2">
                             <div class="p-2 bg-slate-50 rounded-lg border">
                               <span class="text-[10px] text-slate-400 block uppercase font-bold">Cochera</span>
-                              <span class="font-bold text-slate-800">✅ Sí (N° 4)</span>
+                              <span class="font-bold text-slate-800">Sí (N° 4)</span>
                             </div>
                             <div class="p-2 bg-slate-50 rounded-lg border">
                               <span class="text-[10px] text-slate-400 block uppercase font-bold">Mascotas</span>
-                              <span class="font-bold text-slate-800">🐾 Permitidas</span>
+                              <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                                <app-icon name="paw" class="w-3.5 h-3.5 text-emerald-600"></app-icon>
+                                <span>Permitidas</span>
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -490,14 +501,17 @@ export interface FaqItem {
                           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Pendiente de Aprobación</span>
                         </div>
                         <div class="p-4 border-2 border-dashed border-blue-400 bg-blue-50/40 rounded-xl text-center space-y-1">
-                          <span class="text-2xl">📄</span>
+                          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mx-auto mb-1">
+                            <app-icon name="contract" class="w-5 h-5"></app-icon>
+                          </div>
                           <p class="text-xs font-bold text-blue-900">comprobante_agosto_inquilino.pdf</p>
                           <p class="text-[11px] text-slate-500">Monto: $280.000 • Transferencia Bancaria</p>
                         </div>
                         <div class="flex justify-between items-center pt-2">
                           <span class="text-xs text-slate-500">Registrado por: Operador</span>
-                          <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow">
-                            ✓ Aprobar y Marcar Pagado
+                          <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow">
+                            <app-icon name="check" class="w-3.5 h-3.5"></app-icon>
+                            <span>Aprobar y Marcar Pagado</span>
                           </span>
                         </div>
                       </div>
@@ -537,8 +551,9 @@ export interface FaqItem {
                             <span class="text-xs font-black text-slate-900 uppercase">ESTUDIO VILLORIA</span>
                             <p class="text-[10px] text-slate-500">Recibo Oficial N° 0001-000042</p>
                           </div>
-                          <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-black shadow-xs">
-                            🖨️ Imprimir Recibo
+                          <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-black shadow-xs flex items-center gap-1.5">
+                            <app-icon name="printer" class="w-3.5 h-3.5"></app-icon>
+                            <span>Imprimir Recibo</span>
                           </span>
                         </div>
                         <div class="text-xs space-y-1.5 py-1">
@@ -623,7 +638,7 @@ export interface FaqItem {
               <!-- Pro-tip footer if available in tutorial -->
               @if (tut.proTip) {
                 <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-start gap-3">
-                  <span class="text-xl">🌟</span>
+                  <app-icon name="sparkles" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></app-icon>
                   <div>
                     <strong class="text-xs font-bold text-indigo-900 block">Consejo Pro:</strong>
                     <p class="text-xs text-indigo-800 mt-0.5">{{ tut.proTip }}</p>
@@ -661,7 +676,8 @@ export interface FaqItem {
                     (click)="closeInteractiveModal()"
                     class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
-                    <span>✓ ¡Entendido, Finalizar!</span>
+                    <app-icon name="check" class="w-4 h-4"></app-icon>
+                    <span>¡Entendido, Finalizar!</span>
                   </button>
                 }
               </div>
@@ -674,9 +690,9 @@ export interface FaqItem {
       <!-- 6. Preguntas Frecuentes (FAQ) Accordion -->
       <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex items-center gap-3">
-          <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold border border-indigo-100">
-            ❓
-          </span>
+          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shadow-xs">
+            <app-icon name="help-circle" class="w-5 h-5 text-indigo-600"></app-icon>
+          </div>
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Preguntas Frecuentes (FAQ)</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Respuestas rápidas a las dudas operativas más comunes.</p>
@@ -741,13 +757,13 @@ export class HelpComponent {
   currentStepIndex = signal<number>(0);
 
   categories = [
-    { id: 'all', label: 'Todos', icon: '🌟' },
-    { id: 'complexes', label: 'Complejos y Edificios', icon: '🏢' },
-    { id: 'units', label: 'Unidades y Deptos', icon: '🚪' },
-    { id: 'contracts', label: 'Contratos e Inquilinos', icon: '📜' },
-    { id: 'payments', label: 'Comprobantes y Recibos', icon: '💳' },
-    { id: 'alerts', label: 'Alertas y Vencimientos', icon: '🔔' },
-    { id: 'settings', label: 'Configuración e Índices', icon: '⚙️' },
+    { id: 'all', label: 'Todos', icon: 'sparkles' },
+    { id: 'complexes', label: 'Complejos y Edificios', icon: 'building' },
+    { id: 'units', label: 'Unidades y Deptos', icon: 'door' },
+    { id: 'contracts', label: 'Contratos e Inquilinos', icon: 'contract' },
+    { id: 'payments', label: 'Comprobantes y Recibos', icon: 'card' },
+    { id: 'alerts', label: 'Alertas y Vencimientos', icon: 'bell' },
+    { id: 'settings', label: 'Configuración e Índices', icon: 'settings' },
   ];
 
   tutorials: Tutorial[] = [
@@ -756,7 +772,7 @@ export class HelpComponent {
       title: 'Cómo cargar un nuevo complejo o edificio',
       category: 'complexes',
       categoryLabel: 'Complejos y Edificios',
-      icon: '🏢',
+      icon: 'building',
       estimatedMinutes: 2,
       difficulty: 'Básico',
       summary: 'Aprende a registrar un nuevo edificio, complejo de departamentos o casa con su dirección, ciudad y descripción general.',
@@ -793,43 +809,43 @@ export class HelpComponent {
       title: 'Cómo cargar un departamento o unidad dentro de un complejo',
       category: 'units',
       categoryLabel: 'Unidades y Departamentos',
-      icon: '🚪',
+      icon: 'door',
       estimatedMinutes: 3,
       difficulty: 'Básico',
       summary: 'Crea departamentos, locales o casas dentro de un complejo existente, definiendo identificador, ambientes, metros y comodidades.',
       tags: ['departamento', 'unidad', 'alta', 'ambientes', 'cochera'],
       actionLink: '/complexes',
       actionText: 'Ir a Complejos',
-      proTip: 'Si es un edificio de varios pisos, especifica el piso (ej. Piso 2) y el identificador (ej. Dpto B) para un orden perfecto.',
+      proTip: 'Si la unidad tiene cochera asignada o permite mascotas, indícalo explícitamente para responder rápido a consultas de inquilinos.',
       steps: [
         {
-          title: 'Ingresar al Complejo deseado',
-          description: 'Desde la lista de Complejos, busca el edificio correspondiente y haz clic en "Ver Unidades >" en su tarjeta.',
+          title: 'Abrir el complejo deseado',
+          description: 'En la lista principal de complejos, haz clic en la tarjeta del edificio donde se encuentra la unidad a registrar.',
           badgeText: 'Paso 1',
         },
         {
           title: 'Hacer clic en "+ Nueva Unidad"',
-          description: 'En el encabezado superior del detalle del complejo, haz clic en el botón "+ Nueva Unidad".',
+          description: 'Dentro del detalle del complejo, presiona el botón azul "+ Nueva Unidad" ubicado en la barra de acciones superior.',
           visualType: 'unit_create',
         },
         {
-          title: 'Completar los atributos de la unidad',
-          description: 'Define el Identificador (ej. "Dpto 1A" o "Casa al frente"), Tipo de Inmueble (Departamento, Casa, Local o Cochera), Ambientes, Baños, Superficie en m², si posee cochera y si se admiten mascotas.',
+          title: 'Ingresar datos de la unidad',
+          description: 'Completa Identificador (ej. "Dpto 2B"), Tipo de Inmueble, Ambientes, Dormitorios, Baños, Superficie m², Cochera y Mascotas.',
           visualType: 'unit_create',
-          highlight: 'La unidad se creará inicialmente en estado "Disponible" (Vacante) lista para asignarle un contrato de alquiler.',
         },
         {
-          title: 'Confirmar el registro',
-          description: 'Presiona "Guardar Unidad". La nueva unidad figurará en la lista del complejo con su etiqueta de estado.',
+          title: 'Confirmar alta',
+          description: 'Presiona "Guardar Unidad". La nueva propiedad quedará registrada en estado "DISPONIBLE", lista para asociarle un contrato de alquiler.',
+          badgeText: 'Finalizado',
         },
       ],
     },
     {
-      id: 'edit-attributes',
+      id: 'edit-entity',
       title: 'Cómo modificar atributos de una unidad o complejo',
       category: 'units',
       categoryLabel: 'Unidades y Departamentos',
-      icon: '✏️',
+      icon: 'pencil',
       estimatedMinutes: 2,
       difficulty: 'Básico',
       summary: 'Modifica cualquier dato existente como dirección, alias, número de ambientes, servicios, notas o características físicas.',
@@ -840,7 +856,7 @@ export class HelpComponent {
       steps: [
         {
           title: 'Localizar el elemento a modificar',
-          description: 'Para un Complejo: En la tarjeta principal haz clic en el ícono de lápiz ✏️ abajo a la derecha.\nPara una Unidad: Ingresa a la unidad y busca el botón "Editar Unidad" en su encabezado.',
+          description: 'Para un Complejo: En la tarjeta principal haz clic en el botón de edición (lápiz) abajo a la derecha.\nPara una Unidad: Ingresa a la unidad y busca el botón "Editar Unidad" en su encabezado.',
           visualType: 'attribute_edit',
         },
         {
@@ -849,17 +865,18 @@ export class HelpComponent {
           visualType: 'attribute_edit',
         },
         {
-          title: 'Guardar cambios',
-          description: 'Haz clic en "Guardar Cambios". La información se actualizará de inmediato en todo el sistema sin recargar la página.',
+          title: 'Guardar actualización',
+          description: 'Presiona "Guardar Cambios". La información se refrescará inmediatamente sin necesidad de recargar la página.',
+          badgeText: 'Finalizado',
         },
       ],
     },
     {
-      id: 'upload-receipt-voucher',
-      title: 'Cómo cargar y verificar un comprobante de pago',
+      id: 'upload-voucher',
+      title: 'Cómo cargar un comprobante de pago y liquidar mora',
       category: 'payments',
       categoryLabel: 'Comprobantes y Pagos',
-      icon: '💳',
+      icon: 'card',
       estimatedMinutes: 3,
       difficulty: 'Intermedio',
       summary: 'Registra los pagos y transferencias bancarias de los inquilinos, adjunta fotos/PDF del comprobante y actualiza su estado de conciliación.',
@@ -895,7 +912,7 @@ export class HelpComponent {
       title: 'Cómo crear o renovar un contrato de alquiler',
       category: 'contracts',
       categoryLabel: 'Contratos e Inquilinos',
-      icon: '📜',
+      icon: 'contract',
       estimatedMinutes: 4,
       difficulty: 'Intermedio',
       summary: 'Configura un contrato con inquilino, garantes, monto mensual, día de vencimiento, frecuencia de ajuste (ej: cuatrimestral) e índice IPC / ICL.',
@@ -935,7 +952,7 @@ export class HelpComponent {
       title: 'Cómo emitir e imprimir recibos de pago oficiales',
       category: 'payments',
       categoryLabel: 'Comprobantes y Pagos',
-      icon: '🧾',
+      icon: 'receipt',
       estimatedMinutes: 3,
       difficulty: 'Básico',
       summary: 'Genera recibos formales con el membrete y logo del Estudio Villoria, desglosando alquiler, agua, expensas e intereses por mora.',
@@ -969,7 +986,7 @@ export class HelpComponent {
       title: 'Cómo gestionar el Panel de Alertas y Vencimientos',
       category: 'alerts',
       categoryLabel: 'Alertas y Vencimientos',
-      icon: '🔔',
+      icon: 'bell',
       estimatedMinutes: 2,
       difficulty: 'Básico',
       summary: 'Supervisa los contratos que vencen en los próximos 30 días, los ajustes de IPC pendientes y los meses adeudados con envío de reportes por email.',
@@ -999,7 +1016,7 @@ export class HelpComponent {
       title: 'Cómo configurar la Inmobiliaria y cargar índices (IPC / ICL)',
       category: 'settings',
       categoryLabel: 'Configuración e Índices',
-      icon: '⚙️',
+      icon: 'settings',
       estimatedMinutes: 3,
       difficulty: 'Avanzado',
       summary: 'Sube el logo de la inmobiliaria para los recibos, configura la tasa de interés punitorio y actualiza la tabla de coeficientes IPC/ICL.',
