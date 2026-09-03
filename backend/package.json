@@ -14,7 +14,7 @@
     "start:prod": "node -e \"if (!require('fs').existsSync('dist/main.js')) { require('child_process').execSync('npm run build', { stdio: 'inherit' }); }\" && node dist/main.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:push": "prisma db push",
+    "prisma:push": "prisma db push --accept-data-loss",
     "prisma:seed": "ts-node prisma/seed.ts",
     "admin:set": "ts-node prisma/set-admin.ts",
     "test": "jest",
