@@ -276,19 +276,19 @@ export interface FaqItem {
             (click)="$event.stopPropagation()"
           >
             
-            <!-- Modal Header (Spacious with room to breathe) -->
-            <div class="bg-slate-900 text-white px-5 sm:px-7 py-4.5 sm:py-5.5 flex items-center justify-between gap-3 sm:gap-4 shrink-0 border-b border-slate-800">
-              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                  <app-icon [name]="tut.icon" class="w-6 h-6 text-white"></app-icon>
+            <!-- Modal Header (Generous padding & breathing room) -->
+            <div class="bg-slate-900 text-white px-6 sm:px-8 py-6 sm:py-7 flex items-start justify-between gap-4 sm:gap-6 shrink-0 border-b border-slate-800">
+              <div class="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-600/30">
+                  <app-icon [name]="tut.icon" class="w-6 h-6 sm:w-7 sm:h-7 text-white"></app-icon>
                 </div>
-                <div class="min-w-0 space-y-1">
-                  <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-blue-400 leading-none">{{ tut.categoryLabel }}</span>
+                <div class="min-w-0 space-y-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-black uppercase tracking-wider text-blue-400 leading-none">{{ tut.categoryLabel }}</span>
                     <span class="text-slate-600 text-xs leading-none">•</span>
                     <span class="text-xs text-slate-300 font-semibold leading-none">{{ tut.estimatedMinutes }} min de lectura</span>
                   </div>
-                  <h3 class="font-extrabold text-base sm:text-lg lg:text-xl text-white leading-snug tracking-tight">
+                  <h3 class="font-black text-lg sm:text-xl lg:text-2xl text-white leading-snug tracking-tight">
                     {{ tut.title }}
                   </h3>
                 </div>
@@ -296,7 +296,7 @@ export interface FaqItem {
 
               <button
                 (click)="closeInteractiveModal()"
-                class="p-2 sm:p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0 -mr-1"
+                class="p-2 sm:p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0 -mr-2 -mt-1"
                 title="Cerrar tutorial"
               >
                 <app-icon name="close" class="w-5 h-5"></app-icon>

@@ -23,7 +23,7 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
         <app-navbar (toggleSidebar)="toggleSidebar()"></app-navbar>
       }
 
-      <div class="flex flex-1 relative min-h-0">
+      <div class="flex flex-1 min-h-0">
         <!-- Sidebar (only shown when authenticated) -->
         @if (authService.isAuthenticated()) {
           <app-sidebar
@@ -33,7 +33,7 @@ import { ToastContainerComponent } from './shared/components/toast-container.com
         }
 
         <!-- Main Content Area - Full width with clean responsive padding -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 w-full overflow-x-hidden min-w-0 transition-all duration-300">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
           <router-outlet></router-outlet>
         </main>
       </div>
