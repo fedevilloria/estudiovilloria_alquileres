@@ -24,8 +24,12 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 </svg>
               </span>
               <div>
-                <h3 class="font-bold text-sm sm:text-base">Generador de Recibo de Pago</h3>
-                <p class="text-[11px] text-slate-300">Vista previa y emisión oficial</p>
+                <h3 class="font-bold text-sm sm:text-base">
+                  {{ existingReceipt ? ('Recibo Emitido ' + receiptNumber()) : 'Generador de Recibo de Pago' }}
+                </h3>
+                <p class="text-[11px] text-slate-300">
+                  {{ existingReceipt ? 'Detalle oficial y reimpresión de comprobante' : 'Vista previa y emisión oficial' }}
+                </p>
               </div>
             </div>
 
@@ -40,7 +44,12 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 Imprimir Recibo
               </button>
 
-              @if (!isSaved()) {
+              @if (existingReceipt) {
+                <span class="px-3 py-1.5 bg-slate-800 text-slate-200 border border-slate-700 text-xs font-mono font-bold rounded-xl flex items-center gap-1.5 shadow-xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  {{ receiptNumber() }}
+                </span>
+              } @else if (!isSaved()) {
                 <button
                   (click)="saveReceipt()"
                   [disabled]="isSaving()"
@@ -51,6 +60,10 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                   </svg>
                   {{ isSaving() ? 'Guardando...' : 'Guardar en Historial' }}
                 </button>
+              } @else {
+                <span class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs">
+                  ✓ Guardado ({{ receiptNumber() }})
+                </span>
               }
 
               <button
@@ -191,7 +204,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 <!-- Receipt Number Badge -->
                 <div class="text-right shrink-0">
                   <span class="inline-block px-2.5 py-0.5 bg-slate-100 border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-800">
-                    {{ receiptNumber() || 'REC-PROVISORIO' }}
+                    {{ receiptNumber() }}
                   </span>
                   <div class="mt-1 text-xs text-slate-600">
                     <strong>Fecha:</strong> 
@@ -208,7 +221,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-100/80 p-3 rounded-xl border border-slate-200 text-xs">
                 <div>
                   <p class="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Inquilino / Locatario</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">{{ unit?.currentTenantName || 'Inquilino no especificado' }}</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">{{ (existingReceipt ? existingReceipt.tenantName : unit?.currentTenantName) || 'Inquilino no especificado' }}</p>
                   @if (unit?.currentTenantPhone) {
                     <p class="text-slate-600 text-[11px] mt-0.5">Tel: {{ unit?.currentTenantPhone }}</p>
                   }
@@ -217,9 +230,9 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
                 <div>
                   <p class="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Inmueble / Unidad Alquilable</p>
                   <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
-                    {{ unit?.complex?.address }} — <span class="font-black text-slate-900">{{ unit?.identifier }}</span>
+                    {{ (existingReceipt ? existingReceipt.propertyAddress : (unit?.complex?.address + ' — ' + unit?.identifier)) }}
                   </p>
-                  <p class="text-slate-600 text-[11px] mt-0.5">Complejo: {{ unit?.complex?.alias }}</p>
+                  <p class="text-slate-600 text-[11px] mt-0.5">Complejo: {{ unit?.complex?.alias || '' }}</p>
                 </div>
               </div>
 
@@ -339,6 +352,7 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
 export class ReceiptModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
   @Input() unit?: Unit;
+  @Input() existingReceipt?: PaymentReceipt | null;
   @Output() close = new EventEmitter<void>();
   @Output() receiptGenerated = new EventEmitter<PaymentReceipt>();
 
@@ -376,6 +390,9 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   get calculatedTotal(): number {
+    if (this.existingReceipt) {
+      return this.existingReceipt.totalAmount;
+    }
     const rent = this.previewData()?.receiptDetails?.adjustedRent || this.previewData()?.receiptDetails?.baseRentAmount || 0;
     const water = Number(this.waterAmount) || 0;
     const taxes = Number(this.municipalTaxAmount) || 0;
@@ -398,15 +415,96 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.loadAgencyAndPreview();
+    this.initModalData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['isOpen']?.currentValue === true || changes['unit']) {
+    if (changes['existingReceipt'] || changes['isOpen'] || changes['unit']) {
+      this.initModalData();
+    }
+  }
+
+  private initModalData() {
+    if (this.existingReceipt) {
+      this.loadExistingReceipt(this.existingReceipt);
+    } else {
       this.isSaved.set(false);
       this.receiptNumber.set('');
       this.loadAgencyAndPreview();
     }
+  }
+
+  private loadExistingReceipt(receipt: PaymentReceipt) {
+    this.receiptNumber.set(receipt.receiptNumber);
+    this.isSaved.set(true);
+    this.periodInput = receipt.periodMonthYear || '';
+    this.issueDateInput = receipt.issueDate ? receipt.issueDate.split('T')[0] : new Date().toISOString().split('T')[0];
+
+    if (receipt.customManualFields) {
+      try {
+        const custom = JSON.parse(receipt.customManualFields);
+        this.waterAmount = custom.waterAmount !== undefined && custom.waterAmount !== null ? custom.waterAmount : null;
+        this.waterPeriod = custom.waterPeriod || '';
+        this.municipalTaxAmount = custom.municipalTaxAmount !== undefined && custom.municipalTaxAmount !== null ? custom.municipalTaxAmount : null;
+        this.municipalTaxPeriod = custom.municipalTaxPeriod || '';
+        this.leaveBlankForHandwriting = !!custom.leaveBlankForHandwriting;
+      } catch {
+        this.waterAmount = null;
+        this.waterPeriod = '';
+        this.municipalTaxAmount = null;
+        this.municipalTaxPeriod = '';
+        this.leaveBlankForHandwriting = false;
+      }
+    } else {
+      this.waterAmount = null;
+      this.waterPeriod = '';
+      this.municipalTaxAmount = null;
+      this.municipalTaxPeriod = '';
+      this.leaveBlankForHandwriting = false;
+    }
+
+    this.settingsService.getSettings().subscribe({
+      next: (data) => {
+        this.agency.set(data);
+        if (data.logoUrl) {
+          this.convertLogoToBase64(data.logoUrl);
+        }
+      },
+    });
+
+    const monthlyRent = receipt.baseRentAmount || 0;
+    const adjustedRent = monthlyRent + (receipt.adjustmentAmount || 0);
+
+    this.previewData.set({
+      agency: this.agency() || (receipt.agency as any) || null,
+      unit: {
+        id: this.unit?.id || receipt.unitId,
+        identifier: receipt.unitIdentifier || this.unit?.identifier || '',
+        complexAlias: this.unit?.complex?.alias || '',
+        complexAddress: this.unit?.complex?.address || '',
+        formattedAddress: receipt.propertyAddress || `${this.unit?.complex?.address || ''} — ${receipt.unitIdentifier || ''}`,
+        currentTenantName: receipt.tenantName || 'Inquilino no especificado',
+        currentTenantPhone: this.unit?.currentTenantPhone,
+        currentTenantEmail: this.unit?.currentTenantEmail,
+      },
+      contract: null,
+      receiptDetails: {
+        receiptNumber: receipt.receiptNumber,
+        periodMonthYear: receipt.periodMonthYear,
+        issueDate: this.issueDateInput,
+        baseRentAmount: receipt.baseRentAmount,
+        previousRentAmount: receipt.previousRentAmount || receipt.baseRentAmount,
+        isAdjustmentDue: (receipt.adjustmentAmount || 0) > 0,
+        adjustmentPercentage: receipt.adjustmentPercentage || 0,
+        adjustmentAmount: receipt.adjustmentAmount || 0,
+        adjustedRent: adjustedRent,
+        isLate: (receipt.daysLate || 0) > 0,
+        daysLate: receipt.daysLate || 0,
+        dailyInterestRate: receipt.dailyInterestRate || 0.02,
+        interestAmount: receipt.interestAmount || 0,
+        totalAmount: receipt.totalAmount,
+      },
+    });
   }
 
   loadAgencyAndPreview() {
@@ -425,6 +523,7 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   recalculate() {
+    if (this.existingReceipt) return;
     if (!this.unit) return;
 
     this.receiptsService
@@ -436,6 +535,9 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
       .subscribe({
         next: (preview) => {
           this.previewData.set(preview);
+          if (preview.receiptDetails?.receiptNumber && !this.isSaved()) {
+            this.receiptNumber.set(preview.receiptDetails.receiptNumber);
+          }
           if (preview.agency) {
             this.agency.set(preview.agency);
             if (preview.agency.logoUrl) {
@@ -472,8 +574,8 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
       });
   }
 
-  saveReceipt() {
-    if (!this.unit || !this.previewData()) return;
+  saveReceipt(andPrint = false) {
+    if (!this.unit || !this.previewData() || this.existingReceipt) return;
 
     this.isSaving.set(true);
     const prev = this.previewData()!.receiptDetails;
@@ -511,6 +613,9 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
           this.receiptNumber.set(receipt.receiptNumber);
           this.toastService.success(`Recibo ${receipt.receiptNumber} guardado en el historial y estado de pago actualizado`);
           this.receiptGenerated.emit(receipt);
+          if (andPrint) {
+            this.executePrint();
+          }
         },
         error: (err) => {
           this.isSaving.set(false);
@@ -520,11 +625,27 @@ export class ReceiptModalComponent implements OnInit, OnChanges {
   }
 
   printReceipt() {
+    if (!this.isSaved() && !this.existingReceipt) {
+      this.saveReceipt(true);
+    } else {
+      this.executePrint();
+    }
+  }
+
+  private executePrint() {
     const ag = this.agency();
     const prev = this.previewData();
     const details = prev?.receiptDetails;
-    const u = this.unit;
-    const recNum = this.receiptNumber() || 'REC-PROVISORIO';
+    const u = this.existingReceipt
+      ? {
+          ...this.unit,
+          currentTenantName: this.existingReceipt.tenantName,
+          currentTenantPhone: this.unit?.currentTenantPhone,
+          complex: this.unit?.complex,
+          identifier: this.existingReceipt.unitIdentifier,
+        }
+      : this.unit;
+    const recNum = this.receiptNumber() || this.existingReceipt?.receiptNumber || 'REC-PROVISORIO';
     const logo = this.logoDataUrl() || this.getLogoUrl(ag?.logoUrl);
 
     const formatArs = (num?: number | null) => {

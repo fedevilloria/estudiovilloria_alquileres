@@ -139,6 +139,16 @@ export class ReceiptsService {
     const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const defaultPeriod = `${monthNames[issueDate.getMonth()]} ${issueDate.getFullYear()}`;
 
+    // Calcular próximo correlativo estimado de recibo: REC-YYYY-XXXX
+    const currentYear = issueDate.getFullYear();
+    const countThisYear = await this.prisma.paymentReceipt.count({
+      where: {
+        receiptNumber: { startsWith: `REC-${currentYear}` },
+      },
+    });
+    const nextNumber = String(countThisYear + 1).padStart(4, '0');
+    const nextReceiptNumber = `REC-${currentYear}-${nextNumber}`;
+
     return {
       agency,
       unit: {
@@ -160,6 +170,7 @@ export class ReceiptsService {
         lastAdjustmentDate: contract.lastAdjustmentDate,
       } : null,
       receiptDetails: {
+        receiptNumber: nextReceiptNumber,
         periodMonthYear: dto.periodMonthYear || defaultPeriod,
         issueDate: issueDate.toISOString().split('T')[0],
         baseRentAmount: baseRent,

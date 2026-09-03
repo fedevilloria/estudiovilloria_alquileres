@@ -638,7 +638,8 @@ import { resolveFileUrl } from '../../core/utils/file-url.util';
     <app-receipt-modal
       [isOpen]="isReceiptModalOpen"
       [unit]="unit() || undefined"
-      (close)="isReceiptModalOpen = false"
+      [existingReceipt]="selectedReceiptToView()"
+      (close)="isReceiptModalOpen = false; selectedReceiptToView.set(null)"
       (receiptGenerated)="onReceiptGenerated()"
     ></app-receipt-modal>
 
@@ -1121,7 +1122,10 @@ export class UnitDetailComponent implements OnInit {
     }
   }
 
+  selectedReceiptToView = signal<PaymentReceipt | null>(null);
+
   openReceiptGenerator() {
+    this.selectedReceiptToView.set(null);
     this.isReceiptModalOpen = true;
   }
 
@@ -1130,6 +1134,7 @@ export class UnitDetailComponent implements OnInit {
   }
 
   reprintReceipt(receipt: PaymentReceipt) {
+    this.selectedReceiptToView.set(receipt);
     this.isReceiptModalOpen = true;
   }
 

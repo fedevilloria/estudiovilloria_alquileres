@@ -187,6 +187,7 @@ export interface ReceiptPreview {
     lastAdjustmentDate?: string;
   } | null;
   receiptDetails: {
+    receiptNumber?: string;
     periodMonthYear: string;
     issueDate: string;
     baseRentAmount: number;
