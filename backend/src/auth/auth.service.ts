@@ -406,19 +406,21 @@ export class AuthService implements OnModuleInit {
 
     const accessTokenSecret = this.configService.get<string>('JWT_SECRET', 'super_secret_jwt_access_key_9876543210_rentals_app');
     const refreshTokenSecret = this.configService.get<string>('JWT_REFRESH_SECRET', 'super_secret_jwt_refresh_key_1234567890_rentals_app');
+    const jwtExpiration = this.configService.get<string>('JWT_EXPIRATION', '1h');
+    const jwtRefreshExpiration = this.configService.get<string>('JWT_REFRESH_EXPIRATION', '1h');
 
     const accessToken = this.jwtService.sign(payload, {
       secret: accessTokenSecret,
-      expiresIn: '15m',
+      expiresIn: jwtExpiration as any,
     });
 
     const refreshToken = this.jwtService.sign(payload, {
       secret: refreshTokenSecret,
-      expiresIn: '7d',
+      expiresIn: jwtRefreshExpiration as any,
     });
 
     const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 días
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hora de validez
 
     await this.prisma.refreshToken.create({
       data: {
@@ -431,7 +433,7 @@ export class AuthService implements OnModuleInit {
     return {
       accessToken,
       refreshToken,
-      expiresIn: 900, // 15 minutos en segundos
+      expiresIn: 3600, // 1 hora en segundos
     };
   }
 }

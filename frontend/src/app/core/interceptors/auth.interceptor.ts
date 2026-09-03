@@ -24,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         error.status === 401 &&
         !req.url.includes('/auth/login') &&
         !req.url.includes('/auth/refresh') &&
-        localStorage.getItem('refreshToken')
+        (typeof window !== 'undefined' && !!sessionStorage.getItem('refreshToken'))
       ) {
         if (!isRefreshing) {
           isRefreshing = true;

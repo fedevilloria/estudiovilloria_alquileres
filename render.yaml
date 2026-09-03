@@ -21,9 +21,9 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: JWT_EXPIRATION
-        value: 15m
+        value: 1h
       - key: JWT_REFRESH_EXPIRATION
-        value: 7d
+        value: 1h
       - key: ADMIN_EMAIL
         value: fedevilloriaok@gmail.com
       - key: ADMIN_PASSWORD

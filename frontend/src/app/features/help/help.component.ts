@@ -1,9 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AppIconComponent } from '../../shared/components/icon.component';
-import { TeleportToBodyDirective } from '../../shared/directives/teleport.directive';
 
 export interface TutorialStep {
   title: string;
@@ -39,7 +38,7 @@ export interface FaqItem {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent, TeleportToBodyDirective],
+  imports: [CommonModule, FormsModule, RouterModule, AppIconComponent],
   template: `
     <div class="space-y-8 max-w-7xl mx-auto pb-12">
       <!-- 1. Header & Hero Banner -->
@@ -269,7 +268,6 @@ export interface FaqItem {
       <!-- 5. Interactive Walkthrough Modal / Step Viewer -->
       @if (activeModalTutorial(); as tut) {
         <div
-          appTeleportToBody
           class="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
           (click)="closeInteractiveModal()"
         >
@@ -1116,11 +1114,23 @@ export class HelpComponent {
   openInteractiveModal(tutorial: Tutorial) {
     this.activeModalTutorial.set(tutorial);
     this.currentStepIndex.set(0);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
   }
 
   closeInteractiveModal() {
     this.activeModalTutorial.set(null);
     this.currentStepIndex.set(0);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
+  }
+
+  ngOnDestroy() {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
   }
 
   nextStep() {

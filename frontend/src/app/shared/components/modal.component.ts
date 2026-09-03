@@ -1,14 +1,13 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TeleportToBodyDirective } from '../directives/teleport.directive';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
-  imports: [CommonModule, TeleportToBodyDirective],
+  imports: [CommonModule],
   template: `
     @if (isOpen) {
-      <div appTeleportToBody class="fixed inset-0 z-[9999] overflow-y-auto no-print">
+      <div class="fixed inset-0 z-[9999] overflow-y-auto no-print">
         <!-- Backdrop -->
         <div
           class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
@@ -25,7 +24,7 @@ import { TeleportToBodyDirective } from '../directives/teleport.directive';
               <h3 class="text-lg font-bold text-slate-900">{{ title }}</h3>
               <button
                 (click)="onClose()"
-                class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -43,13 +42,31 @@ import { TeleportToBodyDirective } from '../directives/teleport.directive';
     }
   `,
 })
-export class ModalComponent {
-  @Input() isOpen = false;
+export class ModalComponent implements OnDestroy {
+  private _isOpen = false;
+
+  @Input()
+  set isOpen(value: boolean) {
+    this._isOpen = value;
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = value ? 'hidden' : '';
+    }
+  }
+  get isOpen(): boolean {
+    return this._isOpen;
+  }
+
   @Input() title = '';
   @Input() customWidth?: string;
   @Output() close = new EventEmitter<void>();
 
   onClose() {
     this.close.emit();
+  }
+
+  ngOnDestroy() {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
   }
 }
