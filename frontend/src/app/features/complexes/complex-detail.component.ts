@@ -136,21 +136,21 @@ import { Complex, Unit, UnitStatus } from '../../core/models/models';
                   <!-- Features Specs -->
                   <div class="flex items-center gap-3 text-xs text-slate-600 mb-4 pb-3 border-b border-slate-100 font-medium">
                     @if (unit.bedrooms !== undefined) {
-                      <span class="flex items-center gap-1.5" title="Dormitorios">
+                      <span class="inline-flex items-center gap-1.5" title="Dormitorios">
                         <app-icon name="bed" class="w-3.5 h-3.5 text-slate-500"></app-icon>
-                        <span>{{ unit.bedrooms }} {{ unit.bedrooms === 1 ? 'dorm' : 'dorms' }}</span>
+                        <span class="leading-none">{{ unit.bedrooms }} {{ unit.bedrooms === 1 ? 'dorm' : 'dorms' }}</span>
                       </span>
                     }
                     @if (unit.bathrooms !== undefined) {
-                      <span class="flex items-center gap-1.5" title="Baños">
+                      <span class="inline-flex items-center gap-1.5" title="Baños">
                         <app-icon name="bath" class="w-3.5 h-3.5 text-slate-500"></app-icon>
-                        <span>{{ unit.bathrooms }} {{ unit.bathrooms === 1 ? 'baño' : 'baños' }}</span>
+                        <span class="leading-none">{{ unit.bathrooms }} {{ unit.bathrooms === 1 ? 'baño' : 'baños' }}</span>
                       </span>
                     }
                     @if (unit.coveredAreaSqm) {
-                      <span class="flex items-center gap-1.5" title="Superficie cubierta">
+                      <span class="inline-flex items-center gap-1.5" title="Superficie cubierta">
                         <app-icon name="area" class="w-3.5 h-3.5 text-slate-500"></app-icon>
-                        <span>{{ unit.coveredAreaSqm }} m²</span>
+                        <span class="leading-none">{{ unit.coveredAreaSqm }} m²</span>
                       </span>
                     }
                   </div>

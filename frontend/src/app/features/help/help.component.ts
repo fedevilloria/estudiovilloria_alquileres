@@ -111,15 +111,15 @@ export interface FaqItem {
         @for (cat of categories; track cat.id) {
           <button
             (click)="selectedCategory.set(cat.id)"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition inline-flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
             [ngClass]="selectedCategory() === cat.id
               ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
               : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
           >
             <app-icon [name]="cat.icon" class="w-4 h-4"></app-icon>
-            <span>{{ cat.label }}</span>
+            <span class="leading-none">{{ cat.label }}</span>
             <span
-              class="px-1.5 py-0.2 rounded-md text-[10px] font-black"
+              class="px-1.5 py-0.5 rounded-md text-[10px] font-black leading-none"
               [ngClass]="selectedCategory() === cat.id ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-500'"
             >
               {{ getCategoryCount(cat.id) }}
@@ -170,17 +170,17 @@ export interface FaqItem {
               <div class="p-6 sm:p-7 space-y-4">
                 <!-- Meta Header -->
                 <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shadow-xs border border-blue-100">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 shadow-xs border border-blue-100">
                       <app-icon [name]="tut.icon" class="w-5 h-5 text-blue-600"></app-icon>
                     </div>
                     <div>
                       <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider block">
                         {{ tut.categoryLabel }}
                       </span>
-                      <span class="text-xs text-slate-400 flex items-center gap-1 font-medium">
+                      <span class="text-xs text-slate-400 inline-flex items-center gap-1.5 font-medium mt-0.5">
                         <app-icon name="timer" class="w-3.5 h-3.5 text-slate-400"></app-icon>
-                        <span>{{ tut.estimatedMinutes }} min de lectura • {{ tut.steps.length }} pasos</span>
+                        <span class="leading-none">{{ tut.estimatedMinutes }} min de lectura • {{ tut.steps.length }} pasos</span>
                       </span>
                     </div>
                   </div>
@@ -209,9 +209,9 @@ export interface FaqItem {
 
                 <!-- Step Highlights preview -->
                 <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2">
-                  <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                  <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider inline-flex items-center gap-1.5">
                     <app-icon name="clipboard" class="w-3.5 h-3.5 text-slate-500"></app-icon>
-                    <span>Resumen de pasos:</span>
+                    <span class="leading-none">Resumen de pasos:</span>
                   </p>
                   <div class="space-y-1.5">
                     @for (step of tut.steps; track step.title; let i = $index) {
@@ -273,16 +273,16 @@ export interface FaqItem {
             <!-- Modal Header -->
             <div class="bg-slate-900 text-white px-6 py-4.5 flex items-center justify-between gap-4 shrink-0 border-b border-slate-800">
               <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shadow-sm">
-                  <app-icon [name]="tut.icon" class="w-5 h-5 text-white"></app-icon>
-                </span>
+                <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <app-icon [name]="tut.icon" class="w-6 h-6 text-white"></app-icon>
+                </div>
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-400">{{ tut.categoryLabel }}</span>
-                    <span class="text-slate-500 text-xs">•</span>
-                    <span class="text-xs text-slate-300 font-semibold">{{ tut.estimatedMinutes }} min</span>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-400 leading-none">{{ tut.categoryLabel }}</span>
+                    <span class="text-slate-500 text-xs leading-none">•</span>
+                    <span class="text-xs text-slate-300 font-semibold leading-none">{{ tut.estimatedMinutes }} min</span>
                   </div>
-                  <h3 class="font-extrabold text-base sm:text-lg text-white leading-tight">
+                  <h3 class="font-extrabold text-base sm:text-lg text-white leading-tight mt-1">
                     {{ tut.title }}
                   </h3>
                 </div>
@@ -690,11 +690,11 @@ export interface FaqItem {
       <!-- 6. Preguntas Frecuentes (FAQ) Accordion -->
       <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shadow-xs">
-            <app-icon name="help-circle" class="w-5 h-5 text-indigo-600"></app-icon>
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100 shadow-xs">
+            <app-icon name="help-circle" class="w-6 h-6 text-indigo-600"></app-icon>
           </div>
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Preguntas Frecuentes (FAQ)</h2>
+            <h2 class="text-xl font-extrabold text-slate-900 leading-tight">Preguntas Frecuentes (FAQ)</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Respuestas rápidas a las dudas operativas más comunes.</p>
           </div>
         </div>

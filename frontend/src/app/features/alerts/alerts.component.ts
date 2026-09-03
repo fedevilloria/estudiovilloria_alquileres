@@ -59,11 +59,11 @@ import { AlertsResponse } from '../../core/models/models';
 
       <!-- Section 1: Expiring Contracts -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
             <app-icon name="hourglass" class="w-4 h-4"></app-icon>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Contratos Próximos a Vencer (&lt;= 30 días)</h3>
+          <h3 class="text-base font-bold text-slate-900 leading-none">Contratos Próximos a Vencer (&lt;= 30 días)</h3>
         </div>
 
         @if (!alerts()?.expiringContracts || alerts()?.expiringContracts?.length === 0) {
@@ -97,11 +97,11 @@ import { AlertsResponse } from '../../core/models/models';
 
       <!-- Section 2: Pending Adjustments -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
             <app-icon name="chart-up" class="w-4 h-4"></app-icon>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Inmuebles a los que les Corresponde Ajuste de Alquiler</h3>
+          <h3 class="text-base font-bold text-slate-900 leading-none">Inmuebles a los que les Corresponde Ajuste de Alquiler</h3>
         </div>
 
         @if (!alerts()?.pendingAdjustments || alerts()?.pendingAdjustments?.length === 0) {
@@ -135,11 +135,11 @@ import { AlertsResponse } from '../../core/models/models';
 
       <!-- Section 3: Overdue & Pending Payments -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
             <app-icon name="alert-triangle" class="w-4 h-4"></app-icon>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Inquilinos con Pagos Pendientes o Mora Acumulada</h3>
+          <h3 class="text-base font-bold text-slate-900 leading-none">Inquilinos con Pagos Pendientes o Mora Acumulada</h3>
         </div>
 
         @if (!alerts()?.overduePayments || alerts()?.overduePayments?.length === 0) {
